@@ -1,5 +1,7 @@
 # Gate 2: Christian's Model Sheets and Rig
 
+> **The rig described here is superseded** by `PHASE_02B_ANIMATION_REFINEMENT.md`. Its files are in `approved/superseded-v2/`. The turnaround, expressions and mouth sheets remain current.
+
 **Status:** built, **awaiting the user's review**. Based on approved Concept A, now at version 2 (the user's book-holding revision).
 
 ## Deliverables (`assets/characters/christian/approved/`)

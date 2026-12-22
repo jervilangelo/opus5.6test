@@ -3,7 +3,7 @@
 ## Project and immediate mission
 You are continuing the *The Pilgrim's Progress* 2D animated adaptation described in this repository. **Do not infer past session state. This repository is the durable source of truth.** Begin by reading every file under `docs/`.
 
-**Current checkpoint: Gate 1 passed.** The user approved Concept A as Christian on 2026-12-22 (`assets/characters/christian/approved/`). His Gate 2 model sheets and rig are built and await the user's review (`docs/PHASE_02_MODEL_AND_RIG.md`). See `docs/PROGRESS.md` for the next action. The Phase 1 instruction below is kept for the record and is complete.
+**Current checkpoint: Gate 1 passed.** The user approved Concept A as Christian on 2026-12-22 (`assets/characters/christian/approved/`). **Do not redesign him.** Hands, book grip and animation were rebuilt at the user's request and await approval (`docs/PHASE_02B_ANIMATION_REFINEMENT.md`). Do not start other characters or episodes until the user approves. See `docs/PROGRESS.md` for the next action. The Phase 1 instruction below is kept for the record and is complete.
 
 *Phase 1 (done):* Your immediate deliverable is **three visually distinct original concepts of Christian**, each shown holding his book and wearing his burden. Provide inspectable previews (not just verbal descriptions). Stop and obtain user approval before fixing a canonical design. Do not begin storyboards/animation/rendering yet, except the planning storyboards already documented.
 
@@ -17,6 +17,17 @@ You are continuing the *The Pilgrim's Progress* 2D animated adaptation described
 - Christian keeps his burden through both episodes. Do **not** show the Cross, remove the burden, or enter the Slough of Despond.
 - Two user-defined chapter names: **The Jail**; **Conviction of the Necessity of Flying**.
 - No paid APIs or new external services without the user's approval. Avoid unlicensed Peanuts music, characters, or backgrounds.
+
+## Animation quality standard (applies to every character and episode)
+Set by the user on 2026-12-22. "Limited animation" describes the style, **not** permission to skip movement.
+1. **Move, never swap.** No switching between finished drawings, no crossfades between poses, no teleporting props. Draw each frame from continuous values (`scripts/character/puppet.py`).
+2. **Every action has a beginning, a progression and an end**: anticipation, eased travel along an arc, settle. That includes blinks.
+3. **Held props are gripped.** Fingers follow the object's surface and the arm is solved from the hand. Fingers show on the side facing us, thumbs on the other. Props keep one size.
+4. **Feet are planted** from touch-down to lift-off. No sliding.
+5. **Nothing flickers.** Line and texture stay with their part. No line boil unless the user asks.
+6. **24 fps, a new drawing every frame.** Never raise the frame rate to hide a fault.
+7. **Check before showing:** run `inspect_motion.py` and `inspect_film.py`, then look at the flagged frames enlarged. A clean render is not proof of good animation.
+8. Christian's burden is always on him, and his book is always held or visibly stowed.
 
 ## Workflow and checkpoints
 1. Read documentation and compare toolchain feasibility, dependencies and licenses; do not assume disparate animation skills can be combined.
