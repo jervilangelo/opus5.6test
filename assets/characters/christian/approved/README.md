@@ -21,6 +21,6 @@ Layer order, back to front, for the three-quarter view: `burden`, `sleeve-far`, 
 
 ## Animation
 
-- `animation-tests/`: the four approval tests at 24 fps, and a 60 fps technical preview.
-- `model-sheets/`: turnaround, expressions, mouths, reusable hands, and before-and-after sheets.
+- `animation-tests/`: approved tests A to D, the later actions E to G (robotic scratch voice, for lip timing only), and a 60 fps technical preview.
+- `model-sheets/`: turnaround, expressions, mouths, reusable hands, actions, and before-and-after sheets.
 - How it works, and how to rebuild everything: `docs/PHASE_02B_ANIMATION_REFINEMENT.md`.
