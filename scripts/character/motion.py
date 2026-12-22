@@ -33,9 +33,10 @@ def accel(f, h=.03): return lambda t: (f(t + h) - 2 * f(t) + f(max(0, t - h))) /
 class Gait:
     """Standing, walking and running are one motion whose speed changes. Each footprint is fixed on the ground from
     touch-down to lift-off, and the next one is placed where his body will need it: the feet cannot slide."""
-    def __init__(s, speed, T, view, stop=True, dt=1 / 480):
+    def __init__(s, speed, T, view, stop=True, dt=1 / 480, who=Christian, feet=None, settle=False):
+        leg = sum(who.LEN) / 252.5; HIPX = who.HIPX; FEET = {view: feet or globals()['FEET'][view]}; HP = who.HIP - 8; RE = 249 * leg
         n = int(T / dt) + 2; s.dt = dt; s.T = T; t = np.arange(n) * dt; v = s.v = np.array([max(0, float(speed(q))) for q in t]); s.x = np.concatenate([[0], np.cumsum((v[1:] + v[:-1]) / 2 * dt)])
-        stride = np.interp(v, [0, 60, 170, 430], [112, 140, 204, 326]); f = v / stride; ph = np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2 * dt)])
+        stride = np.interp(v, [0, 60, 170, 430], np.array([112, 140, 204, 326]) * leg); f = v / stride; ph = np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2 * dt)])
         if stop and ph[-1] > .3: ph *= (round((ph[-1] - .08) * 2) / 2 + .08) / ph[-1]          # arrive with both feet down
         s.ph = ph; s.duty = np.interp(v, [0, 170, 430], [.66, .62, .40]); s.w = np.interp(v, [0, 90, 170], [0, .8, 1]); s.run = np.array([smooth(q, 190, 400) for q in v]); s.view = view; s.foot = {}
         for w, off in (('N', 0.0), ('F', .5)):
@@ -43,6 +44,7 @@ class Gait:
             for k in range(K[0], K[-1] + 2):
                 if k == K[0]: plant[k] = rest; continue
                 i = int(np.searchsorted(P, k + .31)); j = min(i, n - 1); plant[k] = s.x[j] + lerp(rest, hx * .7, smooth(v[j], 0, 130))
+                if settle and stop and k == K[-1]: plant[k] = s.x[-1] + rest      # the last step lands in his ordinary stance
                 if i >= n and not stop: plant[k] = s.x[-1] + v[-1] / max(.01, f[-1]) * (k + .31 - P[-1]) + hx * .7
             out = np.zeros((n, 4))
             for i in range(n):
@@ -58,7 +60,7 @@ class Gait:
             s.foot[w] = out
         need = np.zeros(n)
         for w in 'NF':
-            hx = HIPX[view] * (-1 if w == 'N' else 1); o = s.foot[w]; dx = o[:, 0] - s.x - hx; m = np.sqrt(np.maximum(0, 249 ** 2 - np.minimum(dx ** 2, 240 ** 2))); need = np.maximum(need, np.where(o[:, 3] > 0, o[:, 1] - m + 284, 0))
+            hx = HIPX[view] * (-1 if w == 'N' else 1); o = s.foot[w]; dx = o[:, 0] - s.x - hx; m = np.sqrt(np.maximum(0, RE ** 2 - np.minimum(dx ** 2, 240 ** 2))); need = np.maximum(need, np.where(o[:, 3] > 0, o[:, 1] - m + HP, 0))
         c = np.cos(4 * np.pi * (ph - s.duty / 2)); bob = s.w * ((1 - s.run) * -3.5 + s.run * 15) * c
         s.y = gaussian_filter1d(np.maximum(maximum_filter1d(need, int(.11 / dt)), s.w * (7 + 5 * s.run) + bob), .035 / dt, mode='nearest')
     def _i(s, a, t): p = min(len(a) - 1.001, max(0, t / s.dt)); i = int(p); return a[i] + (a[i + 1] - a[i]) * (p - i)

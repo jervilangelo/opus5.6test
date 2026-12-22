@@ -1,4 +1,4 @@
-"""Evangelist: an original design in Christian's pen, paper and proportions. PROPOSED, not approved.
+"""Evangelist: an original design in Christian's pen, paper and proportions. APPROVED by the user on 2026-12-22. Do not redesign him.
 
 Tall, upright and long-lined where Christian is round and bent; grey where Christian is black. A grown man of about sixty,
 weathered and kind, dressed as a plain travelling preacher: long open coat, shirt, scarf, and a satchel for his
@@ -68,13 +68,15 @@ class Evangelist(Christian):
         if v == 'q': a.ink([(x + 8, y - 36), (x + 14, y - 22)], .5)
     # ---- drawn for every frame
     def skirtback(s, p, S, hip, Tw):
-        l, r, mid, w = s._hem(S, hip, p.v); A, B = Tw((-w, -60)), Tw((w, -62)); p.a.tag('coatb'); p.a.anchor = (tuple(hip), 0); p.a.shape([(*A, C), (l + 10, HEM - 6, C), ((l + r) / 2, HEM - 12), (r - 10, HEM - 8, C), (*B, C)], s.pal['lining'], ink=.9); p.a.anchor = None
+        l, r, mid, w = s._hem(S, hip, p.v); A, B = s._w(Tw, S, -w, -60), s._w(Tw, S, w, -62); p.a.tag('coatb'); p.a.anchor = (tuple(hip), 0); p.a.shape([(*A, C), (l + 10, HEM - 6, C), ((l + r) / 2, HEM - 12), (r - 10, HEM - 8, C), (*B, C)], s.pal['lining'], ink=.9); p.a.anchor = None
+    def _w(s, Tw, S, x, y): return Tw((x + math.tan(math.radians(S['hem'])) * (y + 250), y))      # the waist follows the sway of the coat above it
     def _hem(s, S, hip, v):
-        w = dict(f=92, q=88, s=68)[v]; fx = [S['footN'][0], S['footF'][0]]; mid = hip[0] + 4; return min(lerp(mid, min(fx), .6) - 66, mid - w - 20), max(lerp(mid, max(fx), .6) + 66, mid + w + 20), mid, w
+        w = dict(f=92, q=88, s=68)[v]; fx = [S['footN'][0], S['footF'][0]]; mid = hip[0] + 4; d = S.get('coat', 0.0); q = math.hypot(fx[1] - fx[0], 24) / 2; m_ = sum(fx) / 2; mx = lambda a, b: (a + b + math.hypot(a - b, 10)) / 2      # soft limits: the hem never changes direction with a jerk
+        return -mx(-(lerp(mid, m_ - q, .6) - 66), -(mid - w - 20)) + d, mx(lerp(mid, m_ + q, .6) + 66, mid + w + 20) + d, mid, w
     def skirt(s, p, S, hip, Tw):
         """The coat below the waist: two open fronts over the shirt. It hangs from him and spreads with his stride."""
         a = p.a; v = p.v; P = s.pal; n, w1 = dict(f=(0, 34), q=(24, 31), s=(56, 15))[v]; l, r, mid, w = s._hem(S, hip, v); y = HEM; c = lerp(l, r, dict(f=.5, q=.62, s=.8)[v]); g = dict(f=34, q=32, s=15)[v]
-        A, B, c0, c1 = Tw((-w, -60)), Tw((w, -62)), Tw((n - w1, -58)), Tw((n + w1, -58)); a.anchor = (tuple(hip), 0)
+        A, B, c0, c1 = s._w(Tw, S, -w, -60), s._w(Tw, S, w, -62), s._w(Tw, S, n - w1, -58), s._w(Tw, S, n + w1, -58); a.anchor = (tuple(hip), 0)
         a.tag('shirt'); d0, d1 = lerp(c0, V(c - g, y), .42), lerp(c1, V(c + g, y), .42); a.shape([(*(c0 - V(6, 0)), C), (*(d0 - V(8, 0)), C), tuple((d0 + d1) / 2 + V(0, 7)), (*(d1 + V(8, 0)), C), (*(c1 + V(6, 0)), C)], P['shirt'], ink=.8)
         a.tag('coatf'); a.shape([(*c1, C), tuple(lerp(c1, V(c + g, y), .5)), (c + g + 5, y - 2, C), (lerp(c + g, r, .5), y + 6), (r, y - 4, C), tuple(lerp(B, V(r, y), .5) + V(3, 0)), (*B, C)], P['tunic'], ink=1.05)
         a.tag('coatn'); a.shape([(*A, C), tuple(lerp(A, V(l, y), .5) + V(-3, 0)), (l, y, C), (lerp(l, c - g, .3), y + 8), (lerp(l, c - g, .66), y + 1), (c - g - 5, y + 5, C), tuple(lerp(c0, V(c - g, y), .5)), (*c0, C)], P['tunic'], ink=1.05); a.anchor = None
@@ -84,10 +86,7 @@ class Evangelist(Christian):
         """kind 'roll': rolled in the hand. kind 'open': held out to be read."""
         a, P = p.a, s.pal; c = Tw(K['p']); m = lambda x, y: tuple(turn(V(x, y), K['ang']) + c)
         if K['kind'] == 'roll':
-            a.anchor = (tuple(c), K['ang']); a.tag('roll'); a.shape([(*m(-78, -14), C), m(0, -15), (*m(76, -14), C), m(82, 0), (*m(76, 14), C), m(0, 15), (*m(-78, 14), C), m(-83, 0)], P['page'], ink=1.0, off=(2, 2)); a.anchor = None
-            a.tag('re'); a.ink([m(76, -13), m(70, 0), m(76, 13)], .7); a.ink([m(75, -5), m(78, 0), m(75, 5), m(73, 1)], .55); a.ink([m(-70, 6), m(0, 5), m(66, 7)], .5)
-            a.tag('tie'); a.ink([m(38, -15), m(41, 0), m(38, 15)], 2.6, taper=0); a.ink([m(38, -15), m(41, 0), m(38, 15)], 1.4, taper=0, col='#a8483a')
-            return
+            from parchment import parchment; return parchment(a, P, c, K['ang'], K.get('open', 0.0))
         w, h = K.get('w', 104), K.get('h', 74); a.anchor = (tuple(c), K['ang']); a.tag('sheet'); a.shape([(*m(-w, -h), C), m(0, -h + 7), (*m(w, -h), C), m(w - 4, 0), (*m(w, h), C), m(0, h + 7), (*m(-w, h), C), m(-w + 4, 0)], P['page'], ink=1.0, off=(2, 2))
         for i, g in enumerate((-1, 1)): a.tag('curl%d' % i); y = g * h; a.shape([(*m(-w - 4, y - 9), C), m(0, y - 3), (*m(w + 4, y - 9), C), m(w + 8, y), (*m(w + 4, y + 9), C), m(0, y + 13), (*m(-w - 4, y + 9), C), m(-w - 8, y)], P['page'], ink=.95, off=(2, 2))
         a.anchor = None; k = K.get('size', 34)

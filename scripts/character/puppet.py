@@ -236,6 +236,7 @@ class Puppet:
                 if P['pinch'] > 0: m = P['pinch']; h = h.mix(pinch(bk), m, CLEAR).move(V(-66, -20) * smooth(m, 0, CLEAR) * (1 - smooth(m, CLEAR, 1)))      # out past the edge of the book, then over: fingers never pass through it
             if P['free'] > 0:
                 p = Tw(P['wrist']); g = free(p, P['ang'], P['curl'], 1, P['spread'], P['point'])
+                if P['roll'] > 0: g = g.mix(free(p, P['ang'], P['curl'], -1, P['spread'], P['point']), P['roll'])      # the forearm turning over
                 if P['strap'] > 0: g = g.mix(strap(Tw(P['rope']), P['ropeang']), P['strap'])
                 if h is None: h = g
                 else: m = P['free']; h = h.mix(g, m, CLEAR).move((lerp(V(-46, 16), V(-14, 2), S['stow']) if near else V(46, 16)) * smooth(m, 0, CLEAR) * (1 - smooth(m, CLEAR, 1)))
@@ -288,10 +289,16 @@ class Puppet:
         if S['scroll']: G('parchment'); s.F.parchment(s, S['scroll'], Tw); a.anchor = None; E()
         if S['stow'] > 0: s.fixed('ropes', *TORSO)
         if HN.palmfront and not over: G('hand-near'); bodyN = s.palm('pn', HN, en, mn); E()
-        if far_in_front: G('fingers-far'); s.digits('df', HF, bodyF, True); E()
+        def lift(fn):                      # in a shared scene, fingers holding something shared are drawn over it, after both figures
+            n = len(a.out); fn()
+            if S['split'] == ('far' if fn is ff else 'near'): s.lifted.append(''.join(a.out[n:])); del a.out[n:]
+        def ff(): G('fingers-far'); s.digits('df', HF, bodyF, True); E()
+        s.lifted = []
+        if far_in_front: lift(ff)
         if far_in_front and not front: s.a.tag('cuff'); d = unit(HF.wrist - ef); n = V(-d[1], d[0]); s.a.ink([tuple(mf + n * s.F.SLEEVE[2] * -k + d * e) for k, e in ((-1, 0), (-.5, 2), (0, 7), (.5, 5), (1, 0))], .95)
         if front: far_sleeve()
-        def neararm(): G('fingers-near'); s.digits('dn', HN, bodyN, True); E(); sleeve('sn', sn, en, mn)
+        def fn_(): G('fingers-near'); s.digits('dn', HN, bodyN, True); E()
+        def neararm(): lift(fn_) if S['split'] == 'near' else fn_(); sleeve('sn', sn, en, mn)
         if not over: neararm()
         if s.cape: s.fixed('cape', BM)
         hd = Tw(s.NK) + V(S['hdx'], S['hdy']); s.fixed('head', mT(*hd), mR(S['tilt']), np.diag([*s.F.HEAD, 1.0])); a.raw('<g id="xface"><g transform="translate(%.3f %.3f) rotate(%.3f) scale(%s %s)">' % (*hd, S['tilt'], *s.F.HEAD)); s.face(S['face'], S['blink'], S['gaze'], S['tear']); [s.drop(i, p) for i, p in S['drops']]; a.raw('</g></g>')
@@ -300,9 +307,9 @@ class Puppet:
 
 def base(view, **k):
     """A calm standing State. Every other state is this one with numbers changed."""
-    fn, ff = FEET[view]; hand = lambda **q: dict(dict(free=0.0, pinch=0.0, slide=0.0, strap=0.0, wrist=(0, 0), ang=90.0, curl=.5, spread=0.0, point=0.0, bend=1, rope=(0, 0), ropeang=90.0), **q)
+    fn, ff = FEET[view]; hand = lambda **q: dict(dict(free=0.0, pinch=0.0, slide=0.0, strap=0.0, wrist=(0, 0), ang=90.0, curl=.5, spread=0.0, point=0.0, roll=0.0, bend=1, rope=(0, 0), ropeang=90.0), **q)
     S = dict(x=0.0, y=0.0, lean=dict(q=6, s=11, f=0)[view], tilt=dict(q=2, s=-3, f=3)[view], hdx=0.0, hdy=0.0, load=0.0, hem=0.0, hasbook=True, book=(72, -108), roll=4.0, turn=0.0, phi=0.0, leaf=0.0,
-        n=hand(), f=hand(bend=-1), footN=(fn, -34, 0.0), footF=(ff, -34, 0.0), face=FACES_['neutral'], blink=0.0, gaze=(0, 0), tear=0.0, drops=(), over=False, stow=0.0, kneel=0.0, scroll=None)
+        n=hand(), f=hand(bend=-1), footN=(fn, -34, 0.0), footF=(ff, -34, 0.0), face=FACES_['neutral'], blink=0.0, gaze=(0, 0), tear=0.0, drops=(), over=False, stow=0.0, kneel=0.0, scroll=None, split=None)
     if view == 's': S.update(book=(116, -112), roll=2.0); S['f'] = hand(free=1.0, wrist=(46, -58), ang=82.0, curl=.6, bend=1)
     if view == 'f': S.update(book=(12, -112), roll=-4.0, hdy=9.0); S['n'] = hand(free=1.0, wrist=(-122, -60), ang=93.0, curl=.6, bend=1); S['f'] = hand(bend=-1)
     S.update(k); return S

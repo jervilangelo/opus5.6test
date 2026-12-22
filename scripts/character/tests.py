@@ -2,7 +2,8 @@
 from motion import *
 from speech import *
 breath = lambda t: math.sin(2 * math.pi * t / 3.9)
-def compose(view, T, head, dx, dy, lean, faces, gaze, blink, reading=None, gait=None, tear=None, tremble=None, body=None, speech=None, extra=None):
+def compose(view, T, head, dx, dy, lean, faces, gaze, blink, reading=None, gait=None, tear=None, tremble=None, body=None, speech=None, extra=None, make=None, who=None):
+    base = make or globals()['base']
     b0 = base(view); ln = lambda t: b0['lean'] + float(lean(t)) + .35 * breath(t) + ((gait.at(t)['w'] * 5 + gait.at(t)['run'] * 9 + .9 * gait.at(t)['w'] * math.sin(4 * math.pi * gait.at(t)['ph'] - .6)) if gait else 0)
     X = (lambda t: gait.at(t)['x']) if gait else (lambda t: 0.0); Y = (lambda t: gait.at(t)['y']) if gait else (lambda t: 0.0)
     if body: X, Y = (lambda t: body.at(t)['x']), (lambda t: body.at(t)['y'])
@@ -22,7 +23,7 @@ def compose(view, T, head, dx, dy, lean, faces, gaze, blink, reading=None, gait=
         if extra: extra(t, S)
         if speech: S['face'] = speak(S['face'], *speech.at(t))
         return S
-    f.T = T; f.view = view; return f
+    f.T = T; f.view = view; f.who = who; return f
 flat = Track((0, 0))
 def test_a():
     r = Reading(up=(1.3, 1.5), open_=(2.75, 1.25), turn_=(5.75, 3.7), close=(10.3, 1.15), down=(11.35, 1.35)); s = .05
@@ -89,4 +90,25 @@ def test_g():
         hand(S, 'n', 1, free=float(nf(t)), wrist=(34, -64), ang=84.0, curl=.6); e = headpoint('s', S, -30, -104); hand(S, 'n', u, wrist=(e[0] + 13 + 150 * u * (1 - u) * 1.6, e[1] + 34), ang=-104.0 + S['lean'] * .5, curl=.2); hand(S, 'f', u, wrist=(e[0] + 52 + 200 * u * (1 - u), e[1] + 40), ang=-104.0 + S['lean'] * .5, curl=.2)
     f = compose('s', T, Track((.8, 0), (1.8, 9), (2.6, 0), (4.0, 7), (6.2, 0), (12, -1), soft=s), Track((2.8, 0), (4, 4)), Track((2.8, 0), (4, 6)), Track((2.1, 0), (2.45, -2), (3.2, 2), (5, 1), soft=.07), dict(neutral=Track((1.2, 1), (2.2, 0)), fear=Track((1.2, 0), (2.2, 1), (3.6, .4), (5, .3), soft=s), strain=Track((2.4, 0), (3.8, .3), (5, .15), soft=s), earnest=Track((2.4, 0), (3.8, .5), (5, .7), soft=s)), Track((0, (0, 0)), (1.2, (-2, 2)), (2.0, (-2, 2)), (2.5, (1, 0)), soft=.03), blinks([.6, 2.35, 4.6, 7.6, 10.1]), _Carry(), g, speech=sp, extra=extra, tear=None)
     f.gait = g; f.cues = L; return f
-TESTS = dict(a=test_a, b=test_b, c=test_c, d=test_d, e=test_e, f=test_f, g=test_g)
+
+# ------------------------------------------------------------------ Evangelist
+import evangelist as Ev
+def ebase(v='q'): return Ev.pose(v, **Ev._q, n=Ev._qn)
+def eswing(S, g, k=1.0):
+    """The free arm swings with his stride; the hand with the parchment keeps it close and only sways."""
+    ph, w = 2 * math.pi * g['ph'], g['w'] * k; a = 82 - 13 * w * math.cos(ph - .25); q = V(*Ev.Evangelist.SH['q'][1]) + turn(V(math.cos(math.radians(a)), math.sin(math.radians(a))) * (217 - 5 * w), -S['lean']); hand(S, 'f', w, wrist=tuple(q), ang=a + 3 - 5 * w)
+    x, y = Ev._q['scroll']['p']; x, y = x + 2.2 * w * math.sin(ph), y + 2.6 * w * math.cos(2 * ph); an = 112 + 1.8 * w * math.sin(ph); S['scroll'] = dict(kind='roll', p=(x, y), ang=an); S['n'].update(rope=(x, y), ropeang=an)
+def test_h():
+    """Evangelist walks in, stops, asks his question and points the way."""
+    T = 17.0; s = .05; X0 = -1290.0; v = Track((-1, 215), (4.9, 215), (6.7, 0), soft=.08); g0 = Gait(lambda t: v(t), T, 'q', who=Ev.Evangelist, feet=(-30, 40), settle=True); d = X0 * 1.0; end = g0.at(T)['x']; off = -40 - end
+    class G_:
+        def at(s_, t): q = dict(g0.at(t)); q['x'] += off; q['footN'] = (q['footN'][0] + off, *q['footN'][1:]); q['footF'] = (q['footF'][0] + off, *q['footF'][1:]); return q
+    g = G_(); coat = Spring(lambda t: -.5 * accel(lambda q: g0.at(q)['x'])(t) - .55 * g0.at(t)['v'], T, 1.25, .5); nod = Track((8.1, 0), (8.35, 1), (8.8, .3), (9.2, .7), (9.7, 0), soft=.05)
+    pt = Track((10.2, 0), (10.5, -.05), (11.6, 1), (15.0, 1), (16.4, 0), soft=.05); L = [(8.1, 'Wherefore dost thou cry?', 122, 22), (11.7, 'Do you see yonder shining light?', 122, 24)]; sp = Speech(*[(a, *line(tx, w, p)) for a, tx, w, p in L])
+    def extra(t, S):
+        q = g.at(t); eswing(S, q); S['coat'] = float(coat(t)) * 3.0; S['hem'] *= .45; S['load'] *= .8; n, p = float(nod(t)), float(pt(t)); S['tilt'] += 2.2 * n; S['hdy'] += 2 * n
+        arc = math.sin(math.pi * min(1, max(0, p))); hand(S, 'f', p, wrist=(268, -286), ang=-14.0, curl=0.0, point=1.0); W_ = S['f']['wrist']; S['f']['wrist'] = (W_[0] + 34 * arc, W_[1] + 10 * arc)
+    f = compose('q', T, Track((6.2, 0), (7.6, 6), (10.0, 5), (11.4, -5), (15.0, -5), (16.4, 3), soft=s), Track((6.2, 0), (7.6, 4), (10, 4), (11.4, 0)), Track((6.2, 0), (7.6, 5), (10, 5), (11.4, 0)), Track((5.6, 0), (6.6, -2.2), (7.7, 4), (10.1, 4), (10.5, 2.6), (11.7, 5), (15, 4.5), (16.4, 2), soft=.06),
+        dict(kind=Track((5.0, .5), (7.2, 1), (10.2, 1), (11.2, .25), (15.2, .25), (16.2, 1), soft=s), urgent=Track((5.0, 0), (7.2, 0), (10.2, 0), (11.2, .35), (15.2, .35), (16.2, 0), soft=s), glad=Track((10.2, 0), (11.2, .4), (15.2, .4), (16.2, 0), soft=s), grave=Track((5.0, .5), (7.2, 0), soft=s)), Track((6.4, (0, 0)), (7.4, (1, 3)), (10.3, (1, 3)), (11.0, (4, -2)), (15.2, (4, -2)), (16.2, (1, 2)), soft=.03), blinks([2.4, 5.4, 7.15, 9.95, 10.95, 13.9, 16.1]), gait=g, speech=sp, extra=extra, make=ebase, who=Ev.Evangelist)
+    f.gait = g0; f.off = off; f.cam = lambda t: 30.0; f.cues = L; return f
+TESTS = dict(a=test_a, b=test_b, c=test_c, d=test_d, e=test_e, f=test_f, g=test_g, h=test_h)

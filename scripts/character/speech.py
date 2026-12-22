@@ -23,20 +23,21 @@ def viseme(p):
     return 'X'
 
 class Speech:
-    """at(t) -> (weights of the mouth shapes, how much he is speaking 0..1). Neighbouring sounds overlap, as real lips do."""
+    """at(t) -> (weights of the mouth shapes, how much he is speaking 0..1). Neighbouring sounds overlap, as real lips do,
+    and at the end of a line the mouth settles shut instead of snapping."""
     LEAD = .045                             # lips arrive a little before the sound
     def __init__(s, *lines, sigma=.036):
         s.sg = sigma; s.seg = []; s.on = []
         for t0, ph, end in lines:
             P = [(t0 + a - s.LEAD, viseme(p)) for a, p in ph if not p.startswith('_')] ; E = t0 + end - s.LEAD
             s.on.append((P[0][0], E))
-            for (a, v), (b, _) in zip(P, P[1:] + [(E, 'X')]): s.seg.append((a, b, v))
+            for (a, v), (b, _) in zip(P, P[1:] + [(E + .3, 'X')]): s.seg.append((a, b, v))
     def at(s, t):
         cdf = lambda q: .5 * (1 + math.erf(q / (s.sg * math.sqrt(2)))); w = {}
         for a, b, v in s.seg:
             k = (cdf(t - a) - cdf(t - b)) * (1.7 if v in 'AG' else 1)      # lips must really meet for p, b, m, f, v
             if k > 1e-4: w[v] = w.get(v, 0) + k
-        am = max([0.0] + [min(cdf((t - a) * .7 + .02), cdf((b - t) * .7 + .02)) for a, b in s.on]); return w, am
+        am = max([0.0] + [min(cdf((t - a) * .7 + .02), cdf((b + .05 - t) * .36)) for a, b in s.on]); return w, am
 def speak(face, w, am):
     """Lay the spoken mouth over a face. The feeling stays: sad corners remain low while he talks."""
     T = sum(w.values())
