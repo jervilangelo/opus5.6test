@@ -1,7 +1,7 @@
 # Production Progress and Decision Log
 
 **Updated:** 2026-12-22  
-**Stage:** Christian approved in design and animation. Evangelist's design **awaits the user's approval.**
+**Stage:** Christian and Evangelist approved in design. Evangelist's animation **awaits the user's review.**
 
 ## Decisions
 - **2026-12-22: the user chose Concept A (Classic Newspaper Cartoon)** as Christian's permanent design, Reference files: `assets/characters/christian/approved/`. Concepts B and C are kept as history only.
@@ -10,8 +10,11 @@
 - **Animation engine:** Christian moved from animeStudio rigs to our own continuous puppet, because switchable drawings caused the jumps.
 - **2026-12-22: the user approved Christian's refined hands, book grip and animation (tests A to D).**
 - **Evangelist must not look like a monk:** no hood, robe or rope belt.
+- **2026-12-22: the user approved Evangelist's design.**
+- **Shared props belong to the scene**, not to a character's hand (`scene.py`, `parchment.py`), so they can change hands without a swap.
 
 ## Completed
+- **Gate 2D:** Evangelist walking, speaking and pointing; the parchment scene with Christian. See `docs/PHASE_02D_EVANGELIST_ANIMATION.md`.
 - **Gate 2C:** kneeling, praying, weeping, pleading and stopping his ears; speech; Evangelist's proposed design. See `docs/PHASE_02C_ACTIONS_SPEECH_EVANGELIST.md`.
 - **Gate 2B:** corrected hands (5 reusable uses), true book grip, continuous motion, four approval tests, before-and-after sheets, two inspection tools. See `docs/PHASE_02B_ANIMATION_REFINEMENT.md`.
 - **Gate 2 for Christian:** turnaround with back views, 10 expressions, 9 mouth shapes, 5 free hands plus book grips, 8 key poses, two working rigs and a 25-second movement test. See `docs/PHASE_02_MODEL_AND_RIG.md`.
@@ -26,7 +29,7 @@
 - Full record: `docs/PHASE_01_CHARACTER_DEVELOPMENT.md`.
 
 ## Not yet completed
-- Evangelist's design not yet approved, and he is not animated.
+- Evangelist's animation not yet approved.
 - Real voices not chosen; speech tests use a temporary robotic voice.
 - No front or back rig (those views are drawings only), sitting pose or lying-in-bed pose.
 - No other characters, approved backgrounds or props.
@@ -40,7 +43,7 @@
 - No paid APIs or services without the user's approval.
 
 ## Next concrete action
-**Wait for the user's decision on Evangelist's design** and any notes on tests E, F and G. After approval: turn his design into an approved set and animate him (walk, point, hand over the parchment, speak), then a two-shot with Christian. Do not start other characters, environments, storyboards or episodes before approval.
+**Wait for the user's review of tests H and I.** Suggested next, on approval: design the remaining Chapter 1 and 2 characters (Christian's wife and children, Obstinate, Pliable), one approval at a time. Do not start other characters, environments, storyboards or episodes before approval.
 
 ## Pending decisions
 - Whether animeStudio has any remaining role, such as scene assembly. It no longer animates Christian.

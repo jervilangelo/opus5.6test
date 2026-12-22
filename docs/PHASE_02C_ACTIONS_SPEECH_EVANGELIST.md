@@ -1,6 +1,6 @@
 # Gate 2C: Christian's Remaining Actions, Speech, and Evangelist's Design
 
-**Status:** the user approved Christian's refined hands, grip and animation on 2026-12-22. The work below follows from that. **Evangelist's design awaits approval.** The new actions and speech await the user's review.
+**Status:** the user approved Christian's refined hands, grip and animation on 2026-12-22. The work below follows from that. **Evangelist's design was approved by the user on 2026-12-22**; his animation is in `PHASE_02D`.
 
 ## Christian's remaining actions
 Same continuous puppet and quality standard as `PHASE_02B`. His approved artwork is unchanged: every drawn shape was compared before and after the code changes, and all are identical.
@@ -21,14 +21,14 @@ The approved mouth shapes are now blendable outlines. Each spoken sound pulls th
 
 **The voice in tests F and G is a robotic scratch voice** (espeak-ng, free and local). It is only for judging the lips and must not be used in the series. A real recording needs its sound timings supplied in the same form: a list of (second, sound). Timings used so far are saved in `speech_cues.json`.
 
-## Evangelist (`evangelist.py`, `assets/characters/evangelist/proposed/`)
+## Evangelist (`evangelist.py`, `assets/characters/evangelist/approved/`)
 From the brief: mature, kind, dignified and urgent, simple earth-tone clothes, compassionate eyes, holds a parchment.
 
 - About sixty, weathered brown skin, wavy grey hair, short grey beard, lines at the eyes.
 - Taller and straighter than Christian, so the pair read apart even as silhouettes.
 - Plain travelling preacher: long open coat, cream shirt, moss scarf, leather satchel for his parchments. **An early draft with a hood and rope belt was dropped because it made him look like a monk.** Keep those off him.
 - Parchment rolled with a red tie, or open: *Fly from the wrath to come*.
-- He uses the same puppet with his own measurements, so he is ready to animate once approved. **He has not been animated yet**, and his coat in motion is untested.
+- He uses the same puppet with his own measurements, so he is ready to animate once approved. His animation came next: `PHASE_02D`.
 
 Rebuild from `scripts/character/`: `python3 film.py e` (also `f`, `g`), `python3 actions_sheet.py`, `python3 evangelist_sheets.py`, then `render.mjs`. Scratch voice only: `pip install espeakng-loader`.
 
