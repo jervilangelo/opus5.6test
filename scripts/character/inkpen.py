@@ -4,7 +4,7 @@ Every line is a filled, variable-width ink shape with seeded wobble (not an SVG
 stroke), and every colour area is a wash/print/gouache fill with a texture filter.
 Points may carry a third item 'c' to mark a sharp corner: (x, y, 'c').
 """
-import math, random
+import math, random, zlib
 
 def _cr(p0, p1, p2, p3, n):
     out = []
@@ -51,6 +51,17 @@ def resample(P, step):
         acc += d
     if math.dist(out[-1], P[-1]) > step * .35: out.append(P[-1])
     return out
+
+def even(P, step):
+    """Resample into equal steps, so a shape that grows slowly never gains a point with a visible jump."""
+    L = sum(math.dist(a, b) for a, b in zip(P, P[1:])); n = max(2, round(L / step)); st = L / n; out = [P[0]]; acc = 0.0; i = 0
+    if L < 1e-6: return [P[0], P[0], P[0]]
+    for a, b in zip(P, P[1:]):
+        d = math.dist(a, b)
+        while d > 1e-9 and acc + d >= st - 1e-9 and len(out) < n:
+            t = (st - acc) / d; a = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); out.append(a); d = math.dist(a, b); acc = 0.0
+        acc += d
+    return out + [P[-1]]
 
 def path_d(P, closed=True):
     """Smooth cubic path through a point list."""
@@ -111,17 +122,21 @@ def tube(joints, radii):
 class Art:
     """Collects SVG. `style` supplies the look: .fill(art, d, colour, kind) and pen settings."""
     def __init__(s, style, seed=1, prefix=''):
-        s.st = style; s.rng = random.Random(seed); s.out = []; s.n = 0; s.px = prefix; s.boil = None; s.k = 0
+        s.st = style; s.rng = random.Random(seed); s.out = []; s.n = 0; s.px = prefix; s.boil = None; s.k = 0; s.stable = False; s.anchor = None
     def redraw(s, *noises):
         """Line boil: the same stroke, traced again by the same hand (s.boil = which tracing). None = the approved drawing."""
         if s.boil is not None:
             s.k += 1; r = random.Random(s.boil * 7919 + s.k)
             for n in noises: n.v = [.82 * a + .5 * r.uniform(-1, 1) for a in n.v]
+    def tag(s, name):
+        """Give the next strokes their own fixed randomness, so each line keeps its character in every frame."""
+        s.stable = True; s.rng = random.Random(zlib.crc32(name.encode())); s.uidbase = name; s.un = 0
     def raw(s, t): s.out.append(t)
     def open(s, name, tf=''):
         s.out.append('<g id="%s%s"%s>' % (s.px, name, ' transform="%s"' % tf if tf else ''))
     def close(s): s.out.append('</g>')
-    def uid(s): s.n += 1; return '%s_%d' % (s.px or 'k', s.n)
+    def uid(s):
+        s.n += 1; return '%s_%d' % (s.px or 'k', s.n)
 
     def shape(s, pts, col, closed_ink=True, ink=1, **kw):
         """Fill a closed shape; outline it unless closed_ink=False."""
@@ -130,17 +145,20 @@ class Art:
         if closed_ink: s.ink(pts, ink, closed=True)
     def fill(s, P, col, **kw):
         nz = Noise(s.rng, 70); s.redraw(nz); a = s.st.fill_wobble; out = []
-        for i, p in enumerate(resample(P, 9)[:-1]): out.append((p[0] + nz(i * 9) * a, p[1] + nz(i * 9 + 999) * a))
+        for i, p in enumerate((even if s.stable else resample)(P, 9)[:-1]): out.append((p[0] + nz(i * 9) * a, p[1] + nz(i * 9 + 999) * a))
+        if s.anchor:                     # colour and its paper texture belong to the moving part, not to the page
+            (ox, oy), an = s.anchor; out = [rot((x - ox, y - oy), -an) for x, y in out]; kw['off'] = rot(kw.get('off', (4, 3)), -an); s.raw('<g transform="translate(%.3f %.3f) rotate(%.3f)">' % (ox, oy, an)); s.st.fill(s, path_d(out), col, **kw); s.raw('</g>'); return
         s.st.fill(s, path_d(out), col, **kw)
     def ink(s, pts, w=1, closed=False, taper=None, col=None, dense=False, wob=1):
         st = s.st; P = list(pts) if dense else spline(pts, closed)
         if closed:                       # a hand closes a loop with a slight overlap
             corners = [p for p in pts if len(p) > 2]
             if not corners:
-                k = s.rng.randrange(len(P)); P = P[k:-1] + P[:k] ; P = P + P[:max(3, int(st.overlap / 4))]
+                k = int(s.rng.random() * len(P)) if s.stable else s.rng.randrange(len(P)); P = P[k:-1] + P[:k] ; P = P + P[:max(3, int(st.overlap / 4))]
             else: P = P + P[1:3]
+        if len(P) < 2: return
         for rep in range(st.passes if w >= .6 else 1):
-            Q = resample(P, st.step)
+            Q = even(P, st.step) if s.stable else resample(P, st.step)
             if len(Q) < 2: return
             if len(Q) == 2: Q = [Q[0], ((Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2), Q[1]]
             n1, n2 = Noise(s.rng, st.wl), Noise(s.rng, st.wl * .8); s.redraw(n1, n2); L = len(Q) * st.step
