@@ -111,7 +111,12 @@ def tube(joints, radii):
 class Art:
     """Collects SVG. `style` supplies the look: .fill(art, d, colour, kind) and pen settings."""
     def __init__(s, style, seed=1, prefix=''):
-        s.st = style; s.rng = random.Random(seed); s.out = []; s.n = 0; s.px = prefix
+        s.st = style; s.rng = random.Random(seed); s.out = []; s.n = 0; s.px = prefix; s.boil = None; s.k = 0
+    def redraw(s, *noises):
+        """Line boil: the same stroke, traced again by the same hand (s.boil = which tracing). None = the approved drawing."""
+        if s.boil is not None:
+            s.k += 1; r = random.Random(s.boil * 7919 + s.k)
+            for n in noises: n.v = [.82 * a + .5 * r.uniform(-1, 1) for a in n.v]
     def raw(s, t): s.out.append(t)
     def open(s, name, tf=''):
         s.out.append('<g id="%s%s"%s>' % (s.px, name, ' transform="%s"' % tf if tf else ''))
@@ -124,7 +129,7 @@ class Art:
         s.fill(P, col, **kw)
         if closed_ink: s.ink(pts, ink, closed=True)
     def fill(s, P, col, **kw):
-        nz = Noise(s.rng, 70); a = s.st.fill_wobble; out = []
+        nz = Noise(s.rng, 70); s.redraw(nz); a = s.st.fill_wobble; out = []
         for i, p in enumerate(resample(P, 9)[:-1]): out.append((p[0] + nz(i * 9) * a, p[1] + nz(i * 9 + 999) * a))
         s.st.fill(s, path_d(out), col, **kw)
     def ink(s, pts, w=1, closed=False, taper=None, col=None, dense=False, wob=1):
@@ -138,7 +143,7 @@ class Art:
             Q = resample(P, st.step)
             if len(Q) < 2: return
             if len(Q) == 2: Q = [Q[0], ((Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2), Q[1]]
-            n1, n2 = Noise(s.rng, st.wl), Noise(s.rng, st.wl * .8); L = len(Q) * st.step
+            n1, n2 = Noise(s.rng, st.wl), Noise(s.rng, st.wl * .8); s.redraw(n1, n2); L = len(Q) * st.step
             W = st.pen * w * (1 if rep == 0 else .6); tp = st.taper if taper is None else taper
             amp = st.wobble * wob * (1 if rep == 0 else 1.7) * min(1, L / 60)
             A, B = [], []
