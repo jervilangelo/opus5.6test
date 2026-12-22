@@ -1,6 +1,6 @@
 # Gate 2: Christian's Model Sheets and Rig
 
-**Status:** built, **awaiting the user's review**. Based on approved Concept A. The approved drawings are unchanged.
+**Status:** built, **awaiting the user's review**. Based on approved Concept A, now at version 2 (the user's book-holding revision).
 
 ## Deliverables (`assets/characters/christian/approved/`)
 
@@ -8,7 +8,7 @@
 |---|---|
 | `model-sheets/christian-turnaround` | Front, three-quarter, side, three-quarter back, back |
 | `model-sheets/christian-expressions` | Weary, distressed, hopeful, weeping, fearful, crying out, praying, pleading, resolved, reading |
-| `model-sheets/christian-mouths-and-hands` | Mouths A to H and X for lip sync; six hands |
+| `model-sheets/christian-mouths-and-hands` | Mouths A to H and X for lip sync; five free hands (book grips are on the character sheet) |
 | `model-sheets/christian-key-poses.png` | Eight poses made with the rig |
 | `rig/christian-three-quarter-trace{1,2,3}.toon.json` | Acting and dialogue |
 | `rig/christian-side-trace{1,2,3}.toon.json` | Walking, running, kneeling |
@@ -28,13 +28,16 @@ Pose him by meaning, not by bone. Each control takes one value:
 | `mouth` | driven by `say` with cues A to H, X |
 
 Clips: `idle`, `walk`, `run`, `tremble`, `sob`. Blinking and breathing are automatic.
-There is deliberately **no control that removes the burden**.
+There is deliberately **no control that removes the burden**, and **the book is always with him**: in his hands, or tucked under the shoulder rope when he needs both (`rest`, `pray`, `ears`, and `weep` in the side view).
+
+When changing an `arms` pose that involves the book, use a short blend (about 0.1 s). A slow blend lets the arm leave before the hand does.
 
 ## How it works
 
 - **Bending ink.** Sleeves and trousers are the approved hand-inked shapes, bent smoothly by the bones. No paper-doll seams.
 - **Line boil.** Each rig exists as three tracings of the same drawing. Alternating them makes the ink shimmer gently, as redrawn film does.
 - **Limited animation.** 12 new drawings a second, each held for two frames of 24.
+- **The grip is drawn as part of the book**, and each forearm is solved to meet it. When he clasps the book from the far side, a drawn arm replaces the bending one so its outline stays whole.
 - **Arms follow the body** as he leans; **feet stay planted** on the ground.
 - In Chapter 2 he puts "his fingers in his ears". He presses his whole hand over the ear, because a pointed finger landed on his temple and read as a different gesture. Keep it that way.
 
@@ -51,7 +54,7 @@ Also needs FFmpeg and Python packages Pillow, NumPy and OpenCV. The test takes a
 ## Checks
 
 - All six rigs pass `toon validate`. Schema only.
-- `toon debug` reported no findings on all four shots, run before the final ear-gesture change to the running shot.
+- `toon debug` reported no findings on all four shots of the current version.
 - Reviewed by eye from contact sheets and full-size stills, not by watching at speed. **The user should judge timing and feel by playing the video.**
 
 ## Limitations

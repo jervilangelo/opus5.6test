@@ -4,10 +4,11 @@
 **Stage:** Gate 1 passed. **Gate 2, Christian's half, is complete and awaiting the user's review.** The rest of the cast is not started.
 
 ## Decisions
-- **2026-12-22: the user chose Concept A (Classic Newspaper Cartoon)** as Christian's permanent design, with no changes requested. Reference files: `assets/characters/christian/approved/`. Concepts B and C are kept as history only.
+- **2026-12-22: the user chose Concept A (Classic Newspaper Cartoon)** as Christian's permanent design, Reference files: `assets/characters/christian/approved/`. Concepts B and C are kept as history only.
+- **2026-12-22: the user asked for the book to be placed properly in his hand.** Done as design version 2, across the design, model sheets, rig and movement test. Rule from now on: the book is always truly gripped, or visibly tucked under his rope. It never floats and never disappears.
 
 ## Completed
-- **Gate 2 for Christian:** turnaround with back views, 10 expressions, 9 mouth shapes, 6 hands, 8 key poses, two working rigs and a 25-second movement test. See `docs/PHASE_02_MODEL_AND_RIG.md`.
+- **Gate 2 for Christian:** turnaround with back views, 10 expressions, 9 mouth shapes, 5 free hands plus book grips, 8 key poses, two working rigs and a 25-second movement test. See `docs/PHASE_02_MODEL_AND_RIG.md`.
 - Approved design exported as full views and separate elements (SVG and transparent PNG).
 - Durable creative brief, production bible, asset bible and planning storyboards for both chapters.
 - Three Christian concepts (A newspaper, B storybook, C vintage television), each with 5 poses, 3 expressions, palette and concept sheet, in SVG and PNG.
