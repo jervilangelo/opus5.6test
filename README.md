@@ -2,7 +2,7 @@
 
 A planned chapter-by-chapter 2D cartoon adaptation of John Bunyan's *The Pilgrim's Progress*, beginning with **The Jail** and **Conviction of the Necessity of Flying**.
 
-**Current status: PRE-PRODUCTION. CHRISTIAN'S DESIGN APPROVED (CONCEPT A); REFINED HANDS, GRIP AND ANIMATION AWAITING APPROVAL.** See [the approved files](assets/characters/christian/approved/) and [current progress](docs/PROGRESS.md).
+**Current status: PRE-PRODUCTION. CHRISTIAN APPROVED (DESIGN AND ANIMATION); EVANGELIST'S DESIGN AWAITING APPROVAL.** See [the approved files](assets/characters/christian/approved/) and [current progress](docs/PROGRESS.md).
 
 The target look is an **original vintage, hand-drawn, 1960s storybook/television cartoon**, inspired by the gentle simplicity of Peanuts but **not reproducing existing copyrighted characters or artwork**. Christian is an adult man with warm brown Filipino skin, short black hair, ragged clothing, a Scripture book, and a large symbolic burden.
 

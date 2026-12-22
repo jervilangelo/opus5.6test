@@ -1,15 +1,18 @@
 # Production Progress and Decision Log
 
 **Updated:** 2026-12-22  
-**Stage:** Gate 2B, targeted refinement of Christian's hands, book grip and animation: **complete, awaiting the user's approval.**
+**Stage:** Christian approved in design and animation. Evangelist's design **awaits the user's approval.**
 
 ## Decisions
 - **2026-12-22: the user chose Concept A (Classic Newspaper Cartoon)** as Christian's permanent design, Reference files: `assets/characters/christian/approved/`. Concepts B and C are kept as history only.
 - **2026-12-22: the user asked for the book to be placed properly in his hand.** Done as design version 2, across the design, model sheets, rig and movement test. Rule from now on: the book is always truly gripped, or visibly tucked under his rope. It never floats and never disappears.
 - **2026-12-22: the user confirmed Concept A as permanent and asked for hands, book grip and animation smoothness only.** Design version 3. The animation quality standard in `CLAUDE.md` now applies to all characters and episodes.
 - **Animation engine:** Christian moved from animeStudio rigs to our own continuous puppet, because switchable drawings caused the jumps.
+- **2026-12-22: the user approved Christian's refined hands, book grip and animation (tests A to D).**
+- **Evangelist must not look like a monk:** no hood, robe or rope belt.
 
 ## Completed
+- **Gate 2C:** kneeling, praying, weeping, pleading and stopping his ears; speech; Evangelist's proposed design. See `docs/PHASE_02C_ACTIONS_SPEECH_EVANGELIST.md`.
 - **Gate 2B:** corrected hands (5 reusable uses), true book grip, continuous motion, four approval tests, before-and-after sheets, two inspection tools. See `docs/PHASE_02B_ANIMATION_REFINEMENT.md`.
 - **Gate 2 for Christian:** turnaround with back views, 10 expressions, 9 mouth shapes, 5 free hands plus book grips, 8 key poses, two working rigs and a 25-second movement test. See `docs/PHASE_02_MODEL_AND_RIG.md`.
 - Approved design exported as full views and separate elements (SVG and transparent PNG).
@@ -23,8 +26,8 @@
 - Full record: `docs/PHASE_01_CHARACTER_DEVELOPMENT.md`.
 
 ## Not yet completed
-- Refined hands, grip and motion not yet approved by the user.
-- Kneeling, weeping, pleading and stopping his ears not yet rebuilt in the new system. Speech not yet connected.
+- Evangelist's design not yet approved, and he is not animated.
+- Real voices not chosen; speech tests use a temporary robotic voice.
 - No front or back rig (those views are drawings only), sitting pose or lying-in-bed pose.
 - No other characters, approved backgrounds or props.
 - No illustrated storyboards, animatic, narration, audio or video.
@@ -37,7 +40,7 @@
 - No paid APIs or services without the user's approval.
 
 ## Next concrete action
-**Wait for the user to approve the four animation tests.** Then rebuild Christian's remaining actions (kneel, weep, plead, stop his ears) and speech in the new system, and design Evangelist to the same standard. Do not start other characters, environments, storyboards or episodes before approval.
+**Wait for the user's decision on Evangelist's design** and any notes on tests E, F and G. After approval: turn his design into an approved set and animate him (walk, point, hand over the parchment, speak), then a two-shot with Christian. Do not start other characters, environments, storyboards or episodes before approval.
 
 ## Pending decisions
 - Whether animeStudio has any remaining role, such as scene assembly. It no longer animates Christian.

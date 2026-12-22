@@ -1,6 +1,6 @@
 # Gate 2B: Hands, Book Grip and Continuous Animation
 
-**Status:** built, **awaiting the user's approval**. A refinement of approved Concept A, not a new concept. The face, hair, skin, proportions, clothes, burden, palette and line are the approved drawings, used unchanged.
+**Status:** **approved by the user on 2026-12-22.** A refinement of approved Concept A, not a new concept. The face, hair, skin, proportions, clothes, burden, palette and line are the approved drawings, used unchanged.
 
 ## Why the old animation jumped
 The version 2 rig swapped finished drawings of hands and books. Swapping is a jump by nature, and easing cannot hide it. Christian is now **drawn afresh for every frame from continuous numbers** (a `State`): joint positions, how open the book is, how far a page has turned, how the brows sit. Two neighbouring frames can only differ by a small movement.
@@ -60,7 +60,7 @@ All four tests, 24 fps, 1920x1080 H.264. Joints were sampled 240 times a second;
 - The most sudden picture changes were enlarged and checked. In B and D they are ordinary fast leg movement. In A it is the turned page settling (8.9 s), where a thin sliver of the leaf merges with the page beneath.
 - The 60 fps preview of B is the same motion sampled more often, also with no repeated frames. It is a technical check, not the format for the series.
 
-## Limitations
+## Limitations (at the time; actions and speech were added in `PHASE_02C`)
 - Two acting views, three-quarter and side, both facing right. He cannot turn between views on screen yet. Front view is a still pose only.
 - The version 2 actions kneeling, weeping, pleading and stopping his ears are **not yet rebuilt** in the new system.
 - Speech is not connected. The mouth shapes exist as drawings but do not yet blend in the puppet.
