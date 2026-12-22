@@ -1,33 +1,40 @@
 # Production Progress and Decision Log
 
 **Updated:** 2026-12-22  
-**Stage:** Pre-production / first character design review.
+**Stage:** Phase One complete, **stopped at Gate 1: awaiting the user's choice of Christian's design.**
 
 ## Completed
-- Durable creative brief and production bible saved.
-- Draft asset/character bible and proposed Christian palette documented.
-- Scope and scene-by-scene *planning* storyboards for the two requested chapters documented.
-- Claude Code continuation instructions saved in `CLAUDE.md`.
+- Durable creative brief, production bible, asset bible and planning storyboards for both chapters.
+- Three Christian concepts (A newspaper, B storybook, C vintage television), each with 5 poses, 3 expressions, palette and concept sheet, in SVG and PNG.
+- Side-by-side comparison sheet.
+- Three static test illustrations of the opening image of *The Jail*.
+- The three candidate skills inspected for capability, licence and dependencies.
+- animeStudio import feasibility tested on all three concepts (passed; test files not kept).
+- Independent visual review, with its findings fixed.
+- Full record: `docs/PHASE_01_CHARACTER_DEVELOPMENT.md`.
 
 ## Not yet completed
-- No character illustrations, PNG previews, SVG layers or rigs created.
-- No background art or props created.
-- No illustrated storyboard panels, timed animatic, narration, subtitles, audio, or MP4 videos produced.
-- No external animation skill installed, executed or compatibility-tested.
-- No character designs approved.
+- No concept approved, so nothing is canonical.
+- No final rig, model sheet, back view or mouth shapes.
+- No other characters, approved backgrounds or props.
+- No illustrated storyboards, animatic, narration, audio or video.
 
 ## Fixed instructions
-- First deliver three designs for Christian; brown-skinned Filipino adult, black hair, book, burden; original vintage cartoon language; no direct Peanuts imitation.
-- User must approve design before next gate.
-- Preserve the specified two chapter titles and theological substance.
-- Burden stays on Christian through both chapters.
+- Christian is a brown-skinned Filipino adult with black hair, book and burden, in an original vintage cartoon language. No direct Peanuts imitation.
+- The user must approve the design before the next gate.
+- Preserve the two chapter titles and the theological substance.
+- The burden stays on Christian through both chapters.
+- No paid APIs or services without the user's approval.
 
-## Next concrete action for Claude Code
-Read `CLAUDE.md`, the production bible and character bible. Check the prospective skill repos for real capabilities/license and create **three inspectable Christian character concept images**. Present them for approval and stop.
+## Recommendation on the table
+Concept C for the series. This is a recommendation, **not a decision**.
+
+## Next concrete action
+**Wait for the user to pick A, B or C, or a blend, with any changes.** Then record the decision here, apply the changes in `scripts/character/`, and begin Gate 2 (model sheet, turnaround including back view, layered rig). Do not start Gate 2 before approval.
 
 ## Pending decisions
-- Which Christian concept becomes canonical?
-- Exact colors/proportions/line texture after visual review.
-- Selection of animation engine after a technical feasibility prototype.
-- Final dialogue and exact episode run times after adaptation review.
-- Voices and music licenses.
+- Which concept becomes canonical, and what to change in it.
+- Final colours, proportions and line weight.
+- animeStudio as the animation engine: promising after the import test, needs a motion prototype after approval.
+- Final dialogue and episode run times.
+- Voices and music licences.
