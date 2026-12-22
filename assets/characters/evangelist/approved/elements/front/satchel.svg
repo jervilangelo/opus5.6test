@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-420 -960 840 1000" width="840" height="1000"><defs><filter id="a-print" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 .96 0 0 0 0 .92 0 0 0 0 .82 0 0 0 -7 2.5" result="sp"/>
+<feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sp2"/></feMerge></filter></defs><g id="xburden"><g transform="matrix(1.00000 0.00000 0.00000 1.00000 0.00000 -348.00000)"></g></g></svg>
