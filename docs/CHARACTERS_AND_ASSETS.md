@@ -1,6 +1,6 @@
-# Character and Asset Bible — Draft (awaiting approval)
+# Character and Asset Bible — Draft
 
-> **No designs are yet approved. First deliverable: three previewable Christian concepts, then STOP.**
+> **Christian is approved: Concept A, version 1 (2026-12-22).** Reference files and final palette: `assets/characters/christian/approved/`. No other character is approved yet.
 
 ## Christian — protagonist
 Original Filipino-looking **adult** man in restrained vintage cartoon idiom.
@@ -12,7 +12,7 @@ Original Filipino-looking **adult** man in restrained vintage cartoon idiom.
 - Layers for SVG animation: head, hair, eyes, brows, mouth variants, neck/torso, left/right upper/lower arms, hands, legs, feet, book and burden/ropes. Rigs only when tool feasibility is confirmed.
 - Create three original variations **A/B/C** with clear differences in shape language and costume detailing while preserving identity requirements; show each with book and burden.
 
-### Initial palette (proposed, not locked)
+### Initial palette (superseded by the approved palette in `assets/characters/christian/approved/README.md`)
 | Element | Hex |
 |---|---|
 | Skin | `#B98255` |

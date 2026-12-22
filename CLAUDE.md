@@ -3,7 +3,9 @@
 ## Project and immediate mission
 You are continuing the *The Pilgrim's Progress* 2D animated adaptation described in this repository. **Do not infer past session state. This repository is the durable source of truth.** Begin by reading every file under `docs/`.
 
-**Current checkpoint: Phase 1, Christian's character design.** Your immediate deliverable is **three visually distinct original concepts of Christian**, each shown holding his book and wearing his burden. Provide inspectable previews (not just verbal descriptions). Stop and obtain user approval before fixing a canonical design. Do not begin storyboards/animation/rendering yet, except the planning storyboards already documented.
+**Current checkpoint: Gate 1 passed.** The user approved Concept A as Christian on 2026-12-22 (`assets/characters/christian/approved/`). See `docs/PROGRESS.md` for the next action. The Phase 1 instruction below is kept for the record and is complete.
+
+*Phase 1 (done):* Your immediate deliverable is **three visually distinct original concepts of Christian**, each shown holding his book and wearing his burden. Provide inspectable previews (not just verbal descriptions). Stop and obtain user approval before fixing a canonical design. Do not begin storyboards/animation/rendering yet, except the planning storyboards already documented.
 
 ## Creative constraints
 - Original nostalgic 2D vintage cartoon, soft watercolors, crayon/paper texture, limited animation, rounded proportions, imperfect linework; Peanuts/Charlie Brown is a *mood reference* only, not a template to copy.

@@ -1,6 +1,6 @@
 # Phase One: Christian's Character Development
 
-**Status:** three concepts complete, **awaiting the user's selection (Gate 1)**. Nothing here is canonical yet.
+**Status:** complete. **The user selected Concept A on 2026-12-22 (Gate 1 passed).** Approved files: `assets/characters/christian/approved/`.
 
 ## Where everything is
 
@@ -28,7 +28,7 @@ The view SVGs have transparent backgrounds. PNG previews sit on cream paper.
 | Strength | Simplest, most nostalgic, cheapest to draw | Tenderest and most painterly | Clearest silhouette and acting |
 | Risk | Nearest to its Peanuts mood reference; youngest face | Texture is heaviest to animate; quietest silhouette | Line could drift modern if made uniform |
 
-**Recommendation: Concept C**, keeping its line thick-and-thin and borrowing B's softer washes for backgrounds.
+**Outcome: the user chose Concept A.** The recommendation made before that choice was Concept C, keeping its line thick-and-thin and borrowing B's softer washes for backgrounds.
 
 ## Artistic decisions
 
