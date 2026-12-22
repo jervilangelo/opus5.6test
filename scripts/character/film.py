@@ -18,6 +18,7 @@ def stage(name):
     return cv2.imread(str(f))[:, :, :3], cv2.imread(str(g), cv2.IMREAD_UNCHANGED)
 def camera(f):
     """Where the page is centred. It follows a walking figure with soft edges, never a jump."""
+    if hasattr(f, 'body'): return lambda t: -60.0
     if not hasattr(f, 'gait'): return lambda t: -40.0
     n = int(f.T * 60) + 1; x = np.array([f.gait.at(i / 60)['x'] for i in range(n)]); lead = np.array([f.gait.at(i / 60)['v'] for i in range(n)]) * .22; c = gaussian_filter1d(x + lead, 34, mode='nearest') - 40; return lambda t: float(np.interp(t * 60, np.arange(n), c))
 def init(name):
@@ -52,7 +53,11 @@ def film(name, out, fps=24):
     ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '%dx%d' % (WID, HEI), '-r', str(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     with mp.Pool(2, init, (name,)) as pool:
         for fr in pool.imap(frame, [i / fps for i in range(round(T * fps))], 4): ff.stdin.write(fr.tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; print(out)
+    ff.stdin.close(); assert ff.wait() == 0
+    C = getattr(TESTS[name](), 'cues', None)
+    if C and fps == 24:                    # scratch voice, for judging the lips only
+        soundtrack(C, T, '/tmp/scratch-%s.wav' % name); tmp = str(out) + '.v.mp4'; pathlib.Path(out).rename(tmp); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-i', '/tmp/scratch-%s.wav' % name, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(out)], check=True); pathlib.Path(tmp).unlink()
+    print(out)
 if __name__ == '__main__':
     A = sys.argv[1:]; n = A[0]
     if '--stills' in A:

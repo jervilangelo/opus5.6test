@@ -105,12 +105,13 @@ def pinch(b):
     D = [(palm + d * 12 + n * -8, p + n * -10 - d * 9, p + d * 5 - n * 3)] + [(palm + d * 12 + n * y, palm + d * (25 - i * 2) + n * (y + 1), palm + d * (19 - i * 3) + n * (y + 6)) for i, y in enumerate((-1, 6, 12))]
     return Hand(palm, w, D + [(palm + n * 4 + d * 4, p + n * 11 - d * 13, p + n * 5 + d * 1)], [True] * 5, True)
 
-def free(w, ang, curl, side=1):
+def free(w, ang, curl, side=1, spread=0.0, point=0.0):
     """A hand at rest. ang: direction the forearm hands over to (deg, 90 = down). side: which way the thumb faces."""
     d = turn(V(1, 0), ang); n = turn(d, -90 * side); palm = w + d * 16; D = []
     for i in range(4):
-        y = (1.5 - i) * 9.2; r = palm + d * 11 + n * y; L = (25, 28, 27, 22)[i] * lerp(1, .74, curl); m = r + turn(d, side * curl * 22) * L * .55; D.append((r, m, m + turn(d, side * curl * 75) * L * .5))
-    r = palm + n * 11 - d * 4; m = r + turn(d, -side * lerp(34, 14, curl)) * 14; return Hand(palm, w, D + [(r, m, m + turn(d, side * lerp(-8, 26, curl)) * 13)], [True] * 5, True)
+        c = lerp(curl, (0, 1.75, 1.85, 1.9)[i], point); fan = side * spread * (i - 1.5) * 11
+        y = (1.5 - i) * 9.2; r = palm + d * 11 + n * y; L = (25, 28, 27, 22)[i] * lerp(1, .74, min(1.15, c)) * (1 + .22 * point * (i == 0) + .1 * spread); m = r + turn(d, fan + side * c * 22) * L * .55; D.append((r, m, m + turn(d, fan + side * c * 75) * L * .5))
+    r = palm + n * 11 - d * 4; m = r + turn(d, -side * lerp(lerp(34, 14, curl), 58, spread)) * 14; return Hand(palm, w, D + [(r, m, m + turn(d, side * lerp(-8, 26, curl)) * 13)], [True] * 5, True)
 
 def strap(p, ang):
     """A fist closed round the shoulder rope at p. ang: direction the rope runs."""
@@ -119,18 +120,27 @@ def strap(p, ang):
 
 # ------------------------------------------------------------------ face: every feature is a set of numbers that can move
 def _eye(dx=0, dy=0, rx=6.6, ry=10, lid=(-9, -13, -8), lw=.55, uw=.48, us=0, hw=14): return V(dx, dy, rx, ry, *lid, lw, uw, us, hw)
-EYES = dict(open=_eye(), sad=_eye(ry=8.5), strain=_eye(ry=8), hope=_eye(3, -3, ry=13, lid=(-13, -20, -12), lw=0, uw=0), wide=_eye(0, 0, 7.4, 11.5, (-13, -20, -12), .5, .48, 0, 15), read=_eye(2, 14, 6, 6, (8, 5, 10), 1.0, .48, 10, 15), shut=_eye(1, 5, 5.5, .8, (-1, 6.5, 0), 1.05, .45, -1, 15))
+BROW.update(kind=(-10, 5, -37), urgent=(-12, -5, -40), grave=(-13, 6, -33))
+EYES = dict(kind=_eye(ry=9.5, lid=(-8, -14, -6), lw=.7, uw=.6), open=_eye(), sad=_eye(ry=8.5), strain=_eye(ry=8), hope=_eye(3, -3, ry=13, lid=(-13, -20, -12), lw=0, uw=0), wide=_eye(0, 0, 7.4, 11.5, (-13, -20, -12), .5, .48, 0, 15), read=_eye(2, 14, 6, 6, (8, 5, 10), 1.0, .48, 10, 15), shut=_eye(1, 5, 5.5, .8, (-1, 6.5, 0), 1.05, .45, -1, 15))
 def _mouth(P): Q = even(spline(P), 1); n = len(Q) - 1; return np.array([Q[round(i / 8 * n)] for i in range(9)])
-MOUTHS = {k: _mouth(p) for k, p in dict(rest=[(-24, 3), (-6, 0), (22, 3)], sad=[(-26, 11), (-12, 0), (4, -3), (24, 9)], smile=[(-28, -7), (-8, 5), (12, 5), (31, -9)], strain=[(-22, 5), (-8, -1), (6, 3), (22, 0)], waver=[(-27, 5), (-15, -2), (-4, 5), (8, -2), (18, 5), (27, 0)], firm=[(-25, 0), (0, 1), (25, -1)]).items()}
-def face(e, b, m): return dict(eye=EYES[e], brow=V(*BROW[b]), mouth=MOUTHS[m], pout=1.0 if m == 'sad' else 0.0)
-FACES_ = dict(neutral=face('open', 'neutral', 'rest'), read=face('read', 'read', 'rest'), sad=face('sad', 'sad', 'sad'), hope=face('hope', 'hope', 'smile'), strain=face('strain', 'strain', 'strain'), fear=face('wide', 'fear', 'waver'), readsad=dict(face('read', 'sad', 'sad'), pout=.5))
+MOUTHS = {k: _mouth(p) for k, p in dict(rest=[(-24, 3), (-6, 0), (22, 3)], sad=[(-26, 11), (-12, 0), (4, -3), (24, 9)], smile=[(-28, -7), (-8, 5), (12, 5), (31, -9)], strain=[(-22, 5), (-8, -1), (6, 3), (22, 0)], waver=[(-27, 5), (-15, -2), (-4, 5), (8, -2), (18, 5), (27, 0)], firm=[(-25, 0), (0, 1), (25, -1)], soft=[(-23, -2), (-6, 3), (8, 3), (23, -3)]).items()}
+_WAIL = (_mouth([(-25, 10), (-14, -5), (0, -9), (14, -6), (25, 9)]), _mouth([(-25, 10), (-12, 18), (12, 17), (25, 9)]))
+_CRY = (_mouth([(-22, -5), (0, -12), (22, -5)]), _mouth([(-22, -5), (-19, 16), (0, 28), (19, 16), (22, -5)]))
+def face(e, b, m):
+    o = dict(wail=(*_WAIL, 0.0, 1.0), cry=(*_CRY, .9, 1.0), talk=(_mouth([(-18, -2), (0, -5), (18, -2)]), _mouth([(-18, -2), (-13, 9), (0, 14), (13, 9), (18, -2)]), .8, .5)).get(m) or (MOUTHS[m], MOUTHS[m], 0.0, 0.0); return dict(eye=EYES[e], brow=V(*BROW[b]), mouth=o[0], low=o[1], teeth=o[2], tongue=o[3], pout=1.0 if m == 'sad' else 0.0)
+KEYS = ('eye', 'brow', 'mouth', 'low', 'teeth', 'tongue', 'pout')
+FACES_ = dict(neutral=face('open', 'neutral', 'rest'), read=face('read', 'read', 'rest'), sad=face('sad', 'sad', 'sad'), hope=face('hope', 'hope', 'smile'), strain=face('strain', 'strain', 'strain'), fear=face('wide', 'fear', 'waver'), readsad=dict(face('read', 'sad', 'sad'), pout=.5),
+    weep=face('shut', 'sad', 'wail'), sob=face('shut', 'sad', 'sad'), cry=face('wide', 'sad', 'cry'), pray=face('shut', 'calm', 'rest'), earnest=face('open', 'earnest', 'rest'), resolve=face('open', 'firm', 'firm'),
+    kind=face('kind', 'kind', 'soft'), urgent=face('open', 'urgent', 'talk'), glad=face('hope', 'hope', 'smile'), grave=face('sad', 'grave', 'firm'))
 def mixface(w):
     """Blend named expressions by weight."""
-    t = sum(w.values()); return {k: sum(FACES_[n][k] * v for n, v in w.items()) / t for k in ('eye', 'brow', 'mouth', 'pout')}
+    t = sum(w.values()); return {k: sum(FACES_[n][k] * v for n, v in w.items()) / t for k in KEYS}
 
 # ------------------------------------------------------------------ the puppet
 THIGH, SHIN = 127, 125.5
 HIPX = dict(q=38, s=14, f=46); FEET = dict(q=(-40, 56), s=(-28, 36), f=(-56, 56))
+# Christian's measurements. Another character is another class with its own numbers and drawings; the movement code is shared.
+Christian.SLEEVE = (27, 34, 34); Christian.HIPX = HIPX; Christian.LEN = (THIGH, SHIN); Christian.LEGR = (48, 42, 36); Christian.HEAD = (.79, .85); Christian.BROWINK = (1.35, None)
 def solve(a, b, l1, l2, bend, turned=False):
     """Two-bone limb. Near full reach it eases and gives up to a few percent, so joints never snap straight.
     turned: an arm folding close to the body also points towards us, so it is seen shorter and the elbow stays low."""
@@ -138,12 +148,13 @@ def solve(a, b, l1, l2, bend, turned=False):
     c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d); an = math.acos(max(-1, min(1, c))) * bend; u = math.atan2(b[1] - a[1], b[0] - a[0]); return a + V(math.cos(u + an), math.sin(u + an)) * l1, k
 
 class Puppet:
-    def __init__(s, view):
-        F = s.F = Christian(); s.v = F.v = view; F.p = {}; F.lean = 0; F.hip = (0, 0); F.T = lambda q: tuple(q); F.TT = lambda L: [tuple(q) for q in L]; s.st = F.st; s.pal = F.pal
+    def __init__(s, view, who=None):
+        F = s.F = (who or Christian)(); s.v = F.v = view; F.p = {}; F.lean = 0; F.hip = (0, 0); F.T = lambda q: tuple(q); F.TT = lambda L: [tuple(q) for q in L]; s.st = F.st; s.pal = F.pal
         def art(n, fn, seed): a = Art(F.st, seed, 'u' + n); F.a = a; fn(); return ''.join(a.out)
         # the approved drawings, fixed once: identical in every frame
         s.fix = dict(burden=art('b', lambda: F.burden(view), 3), neck=art('n', lambda: F.neck(view), 10), torso=art('t', lambda: F.torso(view), 11), ropes=art('r', lambda: F.clipped(view), 12), head=art('h', lambda: F.head(view, None), 14))
-        s.fix['body'] = s.fix.pop('torso') + s.fix.pop('ropes')
+        s.fix['body'] = s.fix.pop('torso') + s.fix['ropes']; s.cape = getattr(F, 'cape', None)
+        if s.cape: s.fix['cape'] = art('q', lambda: F.cape(view), 13)
         s.SH = [V(*p) for p in F.SH[view]]; s.NK = V(*F.NECK[view])
     def outline(s, poly, anchor=None, cut=None):
         """The visible contour of a joined shape, starting at a fixed place so its ink never shimmers."""
@@ -194,16 +205,26 @@ class Puppet:
             L = b.leafpts(); P = [b.at(p, HB - 3) for p in L] + [b.at(p, -HB + 3) for p in L[::-1]]
             if abs(Polygon(P).buffer(0).area) > 14: sd = 'pageR' if b.leaf > .5 else 'pageL'; s.a.tag('bk' + sd); s.a.shape([tuple(p) + (('c',) if i in (0, 8, 9, 17) else ()) for i, p in enumerate(P)], s.pal['page'], ink=.8, off=(2, 1.5))
             for i in range(4): u = 36 - i * 23; s.a.tag('ln%s%d' % (sd, i)); s.a.ink([tuple(b.at(lerp(L[int(k * 8)], L[min(8, int(k * 8) + 1)], k * 8 % 1), u)) for k in (.16, .4, .64, .86)], .32)
+    def drop(s, i, p):
+        """One tear on its way: it swells at the eye, runs down the cheek and is gone."""
+        x, y, z = s.F.EYE[s.v][i]; k = smooth(p, 0, .22) * (1 - smooth(p, .82, 1)); sd = -1 if i == 0 else 1
+        if k > .03: s.a.raw('<path transform="translate(%.2f %.2f) scale(%.3f)" d="M0 0q-9 15 0 20q9 -5 0 -20z" fill="#cfe0dd" stroke="%s" stroke-width="2"/>' % (x + sd * (9 + 5 * p) * z, y + 22 + 62 * smooth(p, .15, 1.05), k, s.st.inkcol))
     def face(s, f, blink, gaze, tear):
         a, v = s.a, s.v; e = f['eye'] + (EYES['shut'] - f['eye']) * blink; bi, bo, by = f['brow']
-        for i, (x, y, z) in enumerate(Christian.EYE[v]):
+        for i, (x, y, z) in enumerate(s.F.EYE[v]):
             sd = -1 if i == 0 else 1; dx, dy, rx, ry, l0, l1, l2, lw, uw, us, hw = e; a.tag('eye%d' % i); a.dot(x + dx + gaze[0] * z, y + dy + gaze[1], max(.4, rx) * z, max(.5, ry))
             if lw > .04: a.tag('lid%d' % i); a.ink([(x - hw * z, y + l0), (x, y + l1), (x + hw * z, y + l2)], lw)
             if uw > .04: a.tag('und%d' % i); a.ink([(x - 13 * z, y + 21 + us), (x, y + 25 + us), (x + 12 * z, y + 21 + us)], uw)
-            a.tag('brow%d' % i); a.ink([(x + 21 * sd * z, y + by + bo), (x, y + by - 3 + (bi + bo) / 3), (x - 20 * sd * z, y + by + bi)], 1.35, taper=14)
-        mx, my, mk = Christian.MOUTH[v]; a.tag('mouth'); a.ink([(mx + p[0] * mk, my + p[1]) for p in f['mouth']], 1.05)
+            a.tag('brow%d' % i); a.ink([(x + 21 * sd * z, y + by + bo), (x, y + by - 3 + (bi + bo) / 3), (x - 20 * sd * z, y + by + bi)], s.F.BROWINK[0], taper=14, col=s.F.BROWINK[1])
+        mx, my, mk = s.F.MOUTH[v]; U, Lo = [[(mx + p[0] * mk, my + p[1]) for p in f[k]] for k in ('mouth', 'low')]; gap = max(b[1] - a_[1] for a_, b in zip(U, Lo)); op = smooth(gap, .6, 7)
+        if gap > .6:                       # an open mouth: dark inside, teeth above, tongue below, all growing from the closed line
+            d = path_d(even(U + Lo[::-1][1:], 3)); a.raw('<clipPath id="mo%s"><path d="%s"/></clipPath><path d="%s" fill="%s"/><g clip-path="url(#mo%s)">' % (v, d, d, MOUTH_IN, v)); top = min(p[1] for p in U); bot = max(p[1] for p in Lo); cx = (U[4][0])
+            if f['teeth'] > .05: a.raw('<ellipse cx="%.2f" cy="%.2f" rx="%.2f" ry="%.2f" fill="%s"/>' % (cx, top, 18 * mk, max(.1, f['teeth'] * min(8.5, gap * .42)), TEETH))
+            if f['tongue'] > .05: a.raw('<ellipse cx="%.2f" cy="%.2f" rx="%.2f" ry="%.2f" fill="%s"/>' % (cx + mk, bot + 1, 13 * mk, max(.1, f['tongue'] * min(9, gap * .36)), TONGUE))
+            a.raw('</g>'); a.tag('mouthlow'); a.ink(Lo, .8 * op, taper=10)
+        a.tag('mouth'); a.ink(U, lerp(1.05, .85, op))
         if f['pout'] > .1: a.tag('pout'); a.ink([(mx - 10 * mk, my + 17), (mx, my + 14), (mx + 9 * mk, my + 17)], .45 * f['pout'])
-        if tear > .02: x, y, z = Christian.EYE[v][0]; k = min(1, tear * 1.6); a.raw('<path transform="translate(%.2f %.2f) scale(%.3f)" d="M0 0q-9 15 0 20q9 -5 0 -20z" fill="#cfe0dd" stroke="%s" stroke-width="2"/>' % (x - 8 * z, y + 24 + 26 * max(0, tear - .45), k, s.st.inkcol))
+        if tear > .02: x, y, z = s.F.EYE[v][0]; k = min(1, tear * 1.6); a.raw('<path transform="translate(%.2f %.2f) scale(%.3f)" d="M0 0q-9 15 0 20q9 -5 0 -20z" fill="#cfe0dd" stroke="%s" stroke-width="2"/>' % (x - 8 * z, y + 24 + 26 * max(0, tear - .45), k, s.st.inkcol))
 
     def hands(s, S, bk, Tw):
         """Both hands for this instant, already blended between what they are leaving and what they are taking."""
@@ -214,9 +235,10 @@ class Puppet:
                 h = grip(bk, near, P['slide'] if near else 1)
                 if P['pinch'] > 0: m = P['pinch']; h = h.mix(pinch(bk), m, CLEAR).move(V(-66, -20) * smooth(m, 0, CLEAR) * (1 - smooth(m, CLEAR, 1)))      # out past the edge of the book, then over: fingers never pass through it
             if P['free'] > 0:
-                p = Tw(P['wrist']); g = free(p, P['ang'], P['curl'], 1)
+                p = Tw(P['wrist']); g = free(p, P['ang'], P['curl'], 1, P['spread'], P['point'])
                 if P['strap'] > 0: g = g.mix(strap(Tw(P['rope']), P['ropeang']), P['strap'])
-                h = g if h is None else h.mix(g, P['free']).move(V(0, 0))
+                if h is None: h = g
+                else: m = P['free']; h = h.mix(g, m, CLEAR).move((lerp(V(-46, 16), V(-14, 2), S['stow']) if near else V(46, 16)) * smooth(m, 0, CLEAR) * (1 - smooth(m, CLEAR, 1)))
             out.append(h)
         return out
     def fixed(s, name, *ops):
@@ -229,30 +251,33 @@ class Puppet:
         P = s.draw(S).split('\x00'); return ''.join(p if i % 2 == 0 else '<g id="x%s"><g transform="matrix(%s)">%s</g></g>' % (p.split('|')[0], p.split('|')[1], s.fix[p.split('|')[0]]) for i, p in enumerate(P))
     def draw(s, S, measure=False):
         """S: see base(). Returns the SVG markup for one frame. measure=True only works out where everything is."""
-        a = s.a = Art(s.st, 1, 'k'); hip = V(S['x'], -Christian.HIP + S['y']); ln = S['lean']; Tw = lambda p: hip + turn(V(*p), ln); s.info = {}
+        a = s.a = Art(s.st, 1, 'k'); hip = V(S['x'], -s.F.HIP + S['y']); ln = S['lean']; Tw = lambda p: hip + turn(V(*p), ln); s.info = {}
         B = 'translate(%.3f %.3f) rotate(%.3f)' % (*hip, ln); piv = V(-20, -240)
         bk = Book(Tw(S['book']), S['roll'], S['turn'], S['phi'], S['leaf']) if S['hasbook'] else None; HN, HF = s.hands(S, bk, Tw); sn, sf = Tw(s.SH[0]), Tw(s.SH[1])
         front = s.v == 'f'
         BM = mT(*hip) @ mR(ln); s.fixed('burden', BM, mT(*piv), mR(S['load']), mT(*-piv)); s.info.update(hip=hip, book=bk, hn=HN, hf=HF, feet=[])
-        en, k1 = solve(sn, HN.wrist, *Christian.ARM, S['n']['bend'], True); ef, k2 = solve(sf, HF.wrist, *Christian.ARM, S['f']['bend'], True); mn, mf = en + (HN.wrist - en) * .6, ef + (HF.wrist - ef) * .6; s.info.update(en=en, ef=ef, stretch=(k1, k2))
+        en, k1 = solve(sn, HN.wrist, *s.F.ARM, S['n']['bend'], True); ef, k2 = solve(sf, HF.wrist, *s.F.ARM, S['f']['bend'], True); mn, mf = en + (HN.wrist - en) * .6, ef + (HF.wrist - ef) * .6; s.info.update(en=en, ef=ef, stretch=(k1, k2))
         if measure:
-            for n, sg in (('F', 1), ('N', -1)): an = V(*S['foot' + n][:2]); s.info['feet'].append((an, solve(hip + V(sg * HIPX[s.v], 8), an, THIGH, SHIN, -1)[1]))
+            for n, sg in (('F', 1), ('N', -1)): an = V(*S['foot' + n][:2]); s.info['feet'].append((an, solve(hip + V(sg * s.F.HIPX[s.v], 8), an, *s.F.LEN, -1)[1]))
             return
-        far_in_front = S['f']['free'] < .5 or front or S['f']['strap'] > .5
+        far_in_front = S['f']['free'] < .5 or s.v != 's' or S['f']['strap'] > .5; over = S['over'] or turn(HN.palm - hip, -ln)[1] < -228
         G = lambda n: a.raw('<g id="x%s">' % n); E = lambda: a.raw('</g>')
         def farhand(p): G('hand-far'); body = s.palm('pf', HF, ef, mf); s.digits('df', HF, body, False); E(); return body
-        def sleeve(n, sh, el, mid): G('sleeve-near' if n == 'sn' else 'sleeve-far'); s.limb(n, sh, el, mid, (27, 34, 34), s.pal['tunic'], seed=1 if n == 'sn' else -1); s.a.tag(n + 'c'); s.a.ink([tuple(el + V(-8, -10)), tuple(el), tuple(el + V(0, 12))], .5); E()
+        def sleeve(n, sh, el, mid): G('sleeve-near' if n == 'sn' else 'sleeve-far'); s.limb(n, sh, el, mid, s.F.SLEEVE, s.pal['tunic'], seed=1 if n == 'sn' else -1); s.a.tag(n + 'c'); s.a.ink([tuple(el + V(-8, -10)), tuple(el), tuple(el + V(0, 12))], .5); E()
         if not front:
             if not far_in_front: G('hand-far'); bodyF = s.palm('pf', HF, ef, mf); s.digits('df', HF, bodyF, True); E()
             sleeve('sf', sf, ef, mf)
-        hx = HIPX[s.v]
+        if hasattr(s.F, 'skirtback'): G('coat-back'); s.F.skirtback(s, S, hip, Tw); E()
+        hx = s.F.HIPX[s.v]; TH, SHN = s.F.LEN
         for i, (n, sg) in enumerate((('F', 1), ('N', -1))):
-            fx, fy, fa = S['foot' + n]; an = V(fx, fy); hp = hip + V(sg * hx, 8); kn, k = solve(hp, an, THIGH * (.992 if front else 1), SHIN * (.992 if front else 1), S.get('knee', -1) * (1 if s.v != 'f' else -sg * -1)); s.info['feet'].append((an, k)); P = s.pal
+            fx, fy, fa = S['foot' + n]; an = V(fx, fy); hp = hip + V(sg * hx, 8); kn, k = solve(hp, an, TH * (.992 if front else 1), SHN * (.992 if front else 1), S.get('knee', -1) * (1 if s.v != 'f' else -sg * -1)); s.info['feet'].append((an, k)); P = s.pal
             m = lambda L: [tuple(turn(V(x, y + 34), fa) + an) for x, y in L]; m = lambda L: [tuple(turn(V(x, y + 34 - 34), fa) + an) for x, y in L]
             ft = [(-24, 4), (-34, 24), (-28, 34), (10, 35), (54, 34), (72, 24), (56, 8), (22, -2)] if s.v != 'f' else [(-26 * sg, 8), (-30 * sg, 28), (-6 * sg, 36), (36 * sg, 35), (56 * sg, 24), (40 * sg, 7), (18 * sg, -2)]
             G('leg-far' if n == 'F' else 'leg-near'); a.tag('shoe' + n); a.anchor = (tuple(an), fa); a.shape(m(ft), P['shoe'], ink=.9); a.anchor = None; a.tag('sole' + n); a.ink(m([(x, y + 4) for x, y in ft[1:6]]), 1.7); a.ink(m([(-24, 10), (24, 14), (24, 32)] if s.v != 'f' else [(-26 * sg, 14), (8 * sg, 14), (36 * sg, 33)]), .7)
-            s.limb('leg' + n, hp, kn, an + V(0, 5), (48, 42, 36), P['trousers'], seed=sg); a.tag('knee' + n); a.ink([tuple(kn + V(-14, 4)), tuple(kn + V(0, 9)), tuple(kn + V(12, 3))], .55); E()
-        s.fixed('neck', BM); s.fixed('body', BM, mT(0, -250), np.array([[1, math.tan(math.radians(S['hem'])), 0], [0, 1, 0], [0, 0, 1.0]]), mT(0, 250))
+            s.limb('leg' + n, hp, kn, an + lerp(V(0, 5), unit(an - kn) * 5, S['kneel']), s.F.LEGR, P['trousers'], seed=sg); a.tag('knee' + n); a.ink([tuple(kn + V(-14, 4)), tuple(kn + V(0, 9)), tuple(kn + V(12, 3))], .55); E()
+        TORSO = (BM, mT(0, -250), np.array([[1, math.tan(math.radians(S['hem'])), 0], [0, 1, 0], [0, 0, 1.0]]), mT(0, 250)); s.fixed('neck', BM)
+        if hasattr(s.F, 'skirt'): G('skirt'); s.F.skirt(s, S, hip, Tw); E()
+        s.fixed('body', *TORSO)
         if S.get('haul'): q = Tw(S['f']['rope']); r = V(math.cos(math.radians(S['f']['ropeang'])), math.sin(math.radians(S['f']['ropeang']))); n0 = Tw(s.NK + V(-22, 30)); s.F.a = a; a.tag('haul'); G('rope-hauled'); s.F.rope([tuple(n0), tuple((n0 + q) / 2 + V(2, -2)), tuple(q + r * 14)], 7); E()
         if front: far_sleeve = lambda: sleeve('sf', sf, ef, mf)
         bodyF = None
@@ -260,20 +285,24 @@ class Puppet:
         bodyN = None
         if not HN.palmfront: G('hand-near'); bodyN = s.palm('pn', HN, en, mn); s.digits('dn', HN, bodyN, False); E()
         if bk: G('book'); s.book(bk); a.anchor = None; E()
-        if HN.palmfront: G('hand-near'); bodyN = s.palm('pn', HN, en, mn); E()
+        if S['scroll']: G('parchment'); s.F.parchment(s, S['scroll'], Tw); a.anchor = None; E()
+        if S['stow'] > 0: s.fixed('ropes', *TORSO)
+        if HN.palmfront and not over: G('hand-near'); bodyN = s.palm('pn', HN, en, mn); E()
         if far_in_front: G('fingers-far'); s.digits('df', HF, bodyF, True); E()
-        if far_in_front and not front: s.a.tag('cuff'); d = unit(HF.wrist - ef); n = V(-d[1], d[0]); s.a.ink([tuple(mf + n * 34 * -k + d * e) for k, e in ((-1, 0), (-.5, 2), (0, 7), (.5, 5), (1, 0))], .95)
-        G('fingers-near'); s.digits('dn', HN, bodyN, True); E()
+        if far_in_front and not front: s.a.tag('cuff'); d = unit(HF.wrist - ef); n = V(-d[1], d[0]); s.a.ink([tuple(mf + n * s.F.SLEEVE[2] * -k + d * e) for k, e in ((-1, 0), (-.5, 2), (0, 7), (.5, 5), (1, 0))], .95)
         if front: far_sleeve()
-        sleeve('sn', sn, en, mn)
-        hd = Tw(s.NK) + V(S['hdx'], S['hdy']); s.fixed('head', mT(*hd), mR(S['tilt']), np.diag([.79, .85, 1.0])); a.raw('<g id="xface"><g transform="translate(%.3f %.3f) rotate(%.3f) scale(.79 .85)">' % (*hd, S['tilt'])); s.face(S['face'], S['blink'], S['gaze'], S['tear']); a.raw('</g></g>')
+        def neararm(): G('fingers-near'); s.digits('dn', HN, bodyN, True); E(); sleeve('sn', sn, en, mn)
+        if not over: neararm()
+        if s.cape: s.fixed('cape', BM)
+        hd = Tw(s.NK) + V(S['hdx'], S['hdy']); s.fixed('head', mT(*hd), mR(S['tilt']), np.diag([*s.F.HEAD, 1.0])); a.raw('<g id="xface"><g transform="translate(%.3f %.3f) rotate(%.3f) scale(%s %s)">' % (*hd, S['tilt'], *s.F.HEAD)); s.face(S['face'], S['blink'], S['gaze'], S['tear']); [s.drop(i, p) for i, p in S['drops']]; a.raw('</g></g>')
+        if over: G('hand-near'); bodyN = s.palm('pn', HN, en, mn); E(); neararm()
         return ''.join(a.out)
 
 def base(view, **k):
     """A calm standing State. Every other state is this one with numbers changed."""
-    fn, ff = FEET[view]; hand = lambda **q: dict(dict(free=0.0, pinch=0.0, slide=0.0, strap=0.0, wrist=(0, 0), ang=90.0, curl=.5, bend=1, rope=(0, 0), ropeang=90.0), **q)
+    fn, ff = FEET[view]; hand = lambda **q: dict(dict(free=0.0, pinch=0.0, slide=0.0, strap=0.0, wrist=(0, 0), ang=90.0, curl=.5, spread=0.0, point=0.0, bend=1, rope=(0, 0), ropeang=90.0), **q)
     S = dict(x=0.0, y=0.0, lean=dict(q=6, s=11, f=0)[view], tilt=dict(q=2, s=-3, f=3)[view], hdx=0.0, hdy=0.0, load=0.0, hem=0.0, hasbook=True, book=(72, -108), roll=4.0, turn=0.0, phi=0.0, leaf=0.0,
-        n=hand(), f=hand(bend=-1), footN=(fn, -34, 0.0), footF=(ff, -34, 0.0), face=FACES_['neutral'], blink=0.0, gaze=(0, 0), tear=0.0)
+        n=hand(), f=hand(bend=-1), footN=(fn, -34, 0.0), footF=(ff, -34, 0.0), face=FACES_['neutral'], blink=0.0, gaze=(0, 0), tear=0.0, drops=(), over=False, stow=0.0, kneel=0.0, scroll=None)
     if view == 's': S.update(book=(116, -112), roll=2.0); S['f'] = hand(free=1.0, wrist=(46, -58), ang=82.0, curl=.6, bend=1)
     if view == 'f': S.update(book=(12, -112), roll=-4.0, hdy=9.0); S['n'] = hand(free=1.0, wrist=(-122, -60), ang=93.0, curl=.6, bend=1); S['f'] = hand(bend=-1)
     S.update(k); return S

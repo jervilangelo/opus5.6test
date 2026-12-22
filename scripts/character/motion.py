@@ -79,3 +79,19 @@ class Reading:
         if turn_:
             a, b = turn_; s.pin = Track((a, 0), (a + b * .15, CLEAR), (a + b * .29, 1), (a + b * .56, 1), (a + b * .8, CLEAR), (a + b, 0), soft=.05); s.leaf = Track((a + b * .31, 0), (a + b * .56, .56), (a + b * .82, 1), soft=so)
     def at(s, t): return dict(book=tuple(s.pos(t)), turn=float(s.o(t)), phi=float(s.phi(t)), slide=float(s.slide(t)), pinch=float(s.pin(t)) if s.turn_ else 0.0, leaf=float(s.leaf(t)) if s.turn_ else 0.0, roll=4 * (1 - float(s.o(t))))
+
+# ------------------------------------------------------------------ kneeling: the feet, hips and knees of going down and getting up
+class Kneel:
+    """down=(start, seconds), up=(start, seconds) or None. Toes stay planted while he goes down over them; one knee, then the other.
+    Getting up is the same path backwards, which is how people rise."""
+    PIV = V(72, 26)
+    def __init__(s, down, up=None, view='s'):
+        s.down, s.up, s.view = down, up, view; hx = HIPX[view]; s.rest = {w: V(FEET[view][0 if w == 'N' else 1], -34) for w in 'NF'}; s.k = Track(*([(down[0], 0), (sum(down), 1)] + ([(up[0], 1), (sum(up), 0)] if up else [])), soft=.05)
+        X = 25; s.HX = Track((0, 0), (.3, 13), (.64, X), (1, X), soft=.02); s.HY = Track((0, 0), (.14, 12), (.32, 52), (.64, 116.4), (1, 116.6), soft=.02)
+        s.toe = {w: V(X + hx * (-1 if w == 'N' else 1) - 107.5, 0) for w in 'NF'}
+    def foot(s, w, u):
+        a, b = (.05, .32) if w == 'N' else (.66, .97); p0 = s.rest[w]; land = 38.0 if w == 'N' else 72.0; e = smooth(u, a, b); end = s.toe[w] - turn(s.PIV, land); q = min(1, max(0, (u - a) / (b - a)))
+        if u < b: P = p0 + (end - p0) * e - V(0, (26 if w == 'N' else 34) * math.sin(math.pi * q) ** 1.5); return P, land * smooth(u, a - .02, b - .06)
+        an = lerp(land, 75.0, smooth(u, b, .66)) if w == 'N' else lerp(land, 75.0, smooth(u, b, 1.0)); return s.toe[w] - turn(s.PIV, an), an
+    def at(s, t):
+        u = float(s.k(t)); n, na = s.foot('N', u); f, fa = s.foot('F', u); return dict(x=float(s.HX(u)), y=float(s.HY(u)), footN=(*n, na), footF=(*f, fa), k=smooth(u, .1, .5), u=u)

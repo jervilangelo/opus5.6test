@@ -12,7 +12,7 @@ def check(n):
     f = TESTS[n](); P = Puppet(f.view); N = int(f.T * 24); print('\nTest %s: %.1f s, %d frames' % (n.upper(), f.T, N)); hz = 240
     fine = [points(P, f(k / hz)) for k in range(int(f.T * hz))]; keys = fine[0][0].keys(); worst = []
     for k in keys:
-        p = np.array([q[0][k] for q in fine]) - (np.array([[f(j / hz)['x'], 0] for j in range(len(fine))]) if n in 'bd' else 0); v = np.hypot(*np.diff(p, axis=0).T) * hz; stp = np.hypot(*(p[10:] - p[:-10]).T)
+        p = np.array([q[0][k] for q in fine]) - (np.array([[f(j / hz)['x'], 0] for j in range(len(fine))]) if hasattr(f, 'gait') else 0); v = np.hypot(*np.diff(p, axis=0).T) * hz; stp = np.hypot(*(p[10:] - p[:-10]).T)
         a = np.abs(np.diff(v)); local = np.array([np.median(v[max(0, i - 6):i + 7]) for i in range(len(v))]); jump = v - local; j = int(np.argmax(jump)); worst.append((float(jump[j] / hz), k, j / hz, float(stp.max())))
     worst.sort(reverse=True); print('  largest instantaneous jump beyond the surrounding motion:'); [print('    %-18s %.2f units at %.2f s   (fastest travel %.1f units per frame)' % (w[1], w[0], w[2], w[3])) for w in worst[:6]]
     print('  longest limb stretch: arms %.1f%%, legs %.1f%%' % (100 * (max(q[1] for q in fine) - 1), 100 * (max(q[2] for q in fine) - 1)))
