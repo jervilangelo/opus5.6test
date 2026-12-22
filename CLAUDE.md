@@ -3,7 +3,7 @@
 ## Project and immediate mission
 You are continuing the *The Pilgrim's Progress* 2D animated adaptation described in this repository. **Do not infer past session state. This repository is the durable source of truth.** Begin by reading every file under `docs/`.
 
-**Current checkpoint: Gate 1 passed.** The user approved Concept A as Christian on 2026-12-22 (`assets/characters/christian/approved/`). See `docs/PROGRESS.md` for the next action. The Phase 1 instruction below is kept for the record and is complete.
+**Current checkpoint: Gate 1 passed.** The user approved Concept A as Christian on 2026-12-22 (`assets/characters/christian/approved/`). His Gate 2 model sheets and rig are built and await the user's review (`docs/PHASE_02_MODEL_AND_RIG.md`). See `docs/PROGRESS.md` for the next action. The Phase 1 instruction below is kept for the record and is complete.
 
 *Phase 1 (done):* Your immediate deliverable is **three visually distinct original concepts of Christian**, each shown holding his book and wearing his burden. Provide inspectable previews (not just verbal descriptions). Stop and obtain user approval before fixing a canonical design. Do not begin storyboards/animation/rendering yet, except the planning storyboards already documented.
 
