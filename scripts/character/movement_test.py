@@ -18,10 +18,10 @@ def poses():
     s, p = shot('poses', b, 2600, 1430); chrome([s, p]); shutil.copy(p, OUT / 'model-sheets/christian-key-poses.png')
 SAY = [(0, .1, 'A'), (.1, .2, 'F'), (.2, .36, 'D'), (.36, .46, 'B'), (.5, .6, 'B'), (.6, .76, 'C'), (.76, .92, 'H'), (.98, 1.2, 'C'), (1.3, 1.4, 'B'), (1.4, 1.95, 'F'), (1.95, 2.1, 'X')]     # What shall I do?
 SHOTS = [
-    ('three-quarter', 9.6, dict(x=900, y=930, scale=.92), 'Reading, conviction, "What shall I do?"', [play(0, 'idle'), P(0, 'arms', 'read', 0), P(0, 'emotion', 'read', 0), P(0, 'body', 'bowed', 0), P(2.5, 'emotion', 'fear', .3), P(2.6, 'body', 'stand', .5), P(3.4, 'arms', 'hold', .4), play(3.3, 'tremble', layer=0, duration=1.5),
-        P(4.9, 'emotion', 'cry', .25), P(4.9, 'body', 'tall', .4), P(4.8, 'arms', 'plead', .5), dict(at=5.2, action='say', cues=[dict(start=a, end=b, value=c) for a, b, c in SAY], text='What shall I do?', duration=2.1), P(7.5, 'emotion', 'weep', .3), P(7.4, 'arms', 'weep', .5), P(7.4, 'body', 'bowed', .5), play(7.8, 'sob', layer=0, duration=1.8)]),
+    ('three-quarter', 9.6, dict(x=900, y=930, scale=.92), 'Reading, conviction, "What shall I do?"', [play(0, 'idle'), P(0, 'arms', 'read', 0), P(0, 'emotion', 'read', 0), P(0, 'body', 'bowed', 0), P(2.5, 'emotion', 'fear', .3), P(2.6, 'body', 'stand', .5), P(3.4, 'arms', 'hold', .1), play(3.3, 'tremble', layer=0, duration=1.5),
+        P(4.9, 'emotion', 'cry', .25), P(4.9, 'body', 'tall', .4), P(4.8, 'arms', 'plead', .12), dict(at=5.2, action='say', cues=[dict(start=a, end=b, value=c) for a, b, c in SAY], text='What shall I do?', duration=2.1), P(7.5, 'emotion', 'weep', .3), P(7.4, 'arms', 'weep', .12), P(7.4, 'body', 'bowed', .5), play(7.8, 'sob', layer=0, duration=1.8)]),
     ('side', 6.5, dict(x=480, y=930, scale=.92), 'Walking under the burden', [play(0, 'idle'), P(0, 'arms', 'strap', 0), P(0, 'emotion', 'strain', 0), dict(at=0, action='walkTo', x=1430, duration=6.5, clip='walk')]),
-    ('side', 5.0, dict(x=960, y=930, scale=.92), 'Kneeling to pray', [play(0, 'idle'), P(0, 'arms', 'hold', 0), P(.3, 'body', 'bowed', .3), P(.7, 'arms', 'rest', .4), P(.8, 'body', 'kneel', .9), P(1.7, 'arms', 'pray', .5), P(2.0, 'emotion', 'pray', .4)]),
+    ('side', 5.0, dict(x=960, y=930, scale=.92), 'Kneeling to pray', [play(0, 'idle'), P(0, 'arms', 'hold', 0), P(.3, 'body', 'bowed', .3), P(.8, 'body', 'kneel', .9), P(1.7, 'arms', 'pray', .12), P(2.0, 'emotion', 'pray', .4)]),
     ('side', 3.6, dict(x=-60, y=930, scale=.92), 'Fleeing, stopping his ears', [play(0, 'idle'), P(0, 'arms', 'ears', 0), P(0, 'emotion', 'cry', 0), dict(at=0, action='walkTo', x=2060, duration=3.6, clip='run')])]
 def video():
     import cv2, numpy as np

@@ -130,3 +130,50 @@ class Christian(A):
         a.raw('<path d="%s" fill="%s"/>' % (path_d(resample(spline(hair, True), 6)[:-1]), P['hair'])); a.ink(hair, .8, closed=True, col=P['hair'])
         for x, y, d in ((-104, -226, -16), (-70, -246, -12), (-32, -256, -5), (8, -258, 3), (46, -254, 10), (84, -240, 16), (-86, -120, -8), (-34, -110, -4), (14, -112, 2), (-60, -64, -6), (-8, -58, 0)) + (() if q else ((66, -116, 6), (46, -62, 5))): a.ink([(x, y), (x + d * .4, y + 20), (x + d, y + 38)], .42, col='#8b7867', wob=.2)
         if q: EAR(74, -108, 1); a.ink([(130, -132), (126, -124), (127, -116)], .5)
+
+    # ---- version 2: hands that really hold the book. The hand is drawn around the book, in the book's own space:
+    #      palm and fingers behind it, thumb (or the far fingertips) over it, so grip and book can never drift apart.
+    WRIST = dict(near=(-82, 8), far=(76, -8), front=(84, 8), openN=(-104, 2), openF=(104, -2))      # where each forearm must arrive
+    BOOKS = dict(front=('closed:front', 2, -112, -4), threeq=('closed:both', 70, -106, 5), side=('closed:near', 122, -104, 3), read=('open', 108, -96, 2), carry=('closed:near', 122, -98, -2))
+    def wrist_at(s, bk, which, lean):
+        """Body-space wrist target for a forearm holding this book (the book keeps its own angle as he leans)."""
+        k, x, y, deg = bk; r = rot(s.WRIST[which], deg - lean); return (r[0] + x, r[1] + y)
+    def pose(s, name):
+        p = dict(A.POSES[name]); bk = p['book'] = s.BOOKS[name]; w = lambda k, b: s.wrist_at(bk, k, p.get('lean', 0)) + (b,)
+        if name == 'front': p.update(af=w('front', -1), handF='grip', hdy=9)
+        elif name == 'threeq': p.update(an=w('near', 1), af=w('far', -1), handN='grip', handF='grip')
+        elif name == 'read': p.update(an=w('openN', 1), af=w('openF', 1), handN='grip', handF='grip')
+        elif name == 'side': p.update(an=w('near', 1), af=(46, -96, 1), handN='grip', handF='grip')
+        else: p.update(an=w('near', 1), handN='grip')
+        return p
+    _hand = hand
+    def hand(s, wr, el, kind, w):
+        if kind != 'grip': s._hand(wr, el, kind, w)          # 'grip': the hand is part of the book drawing
+    def book(s, kind, x, y, deg):
+        kind, _, who = kind.partition(':'); a = s.a; sk = s.pal['skin']; ox, oy = s.T((x, y))
+        m = lambda L, f=1: [(lambda r: (r[0] + ox, r[1] + oy) + tuple(q[2:]))(rot((q[0] * f,) + tuple(q[1:]), deg)) for q in L]
+        def over(L, f=1, ink=.85):          # a digit lying on the book: outlined except where it joins the hand
+            P = m(L, f); a.fill(spline(P, True), sk, off=(1, 1)); a.ink(P, ink, taper=12)
+        if kind == 'closed':
+            if who in ('near', 'both'): a.shape(m([(-90, -8), (-72, -21), (-46, -24), (-14, -16), (-10, 26), (-40, 38), (-70, 34), (-90, 22)]), sk, ink=.9)
+            if who == 'front': a.shape(m([(-94, -8), (-76, -21), (-50, -24), (-14, -16), (-10, 26), (-44, 38), (-74, 34), (-94, 22)], -1), sk, ink=.9)
+            if who in ('far', 'both'): a.shape(m([(92, -24), (74, -28), (48, -20), (20, 0), (26, 38), (56, 40), (80, 26), (96, 0)]), sk, ink=.9)
+            A.book(s, 'closed', x, y, deg)
+            if who in ('near', 'both'): over([(-62, 18), (-69, 2), (-62, -13), (-46, -22), (-29, -25), (-17, -19), (-17, -7), (-29, -2), (-40, 4), (-45, 16)])
+            if who == 'front': over([(-66, 18), (-73, 2), (-66, -13), (-50, -22), (-33, -25), (-21, -19), (-21, -7), (-33, -2), (-44, 4), (-49, 16)], -1)
+            if who in ('far', 'both'):
+                for i, (y0, l) in enumerate(((-10, 25), (6, 21), (21, 24))): over([(62, y0 - 8), (44, y0 - 8), (l + 4, y0 - 7), (l, y0), (l + 4, y0 + 7), (44, y0 + 8), (60, y0 + 8)], ink=.75)
+        else:
+            palm = [(-112, -10), (-100, -17), (-78, -14), (-40, 10), (-28, 44), (-35, 63), (-54, 68), (-76, 61), (-98, 42), (-112, 16)]
+            for f in (1, -1): a.shape(m([(q[0], q[1] - (4 if f < 0 else 0)) for q in palm], f), sk, ink=.9)
+            A.book(s, 'open', x, y, deg)
+            for f in (1, -1):
+                a.ink(m([(-62, 58), (-60, 65), (-55, 70)], f), .5); a.ink(m([(-46, 60), (-44, 66), (-40, 69)], f), .5)
+                over([(q[0], q[1] - (4 if f < 0 else 0)) for q in [(-92, 26), (-101, 12), (-95, -2), (-78, -10), (-60, -11), (-50, -4), (-54, 5), (-70, 9), (-82, 17)]], f)
+
+    def forearm(s, el, wp):
+        """Skin between cuff and a gripping hand: open at both ends, so the arm runs into the hand without a knob."""
+        a = s.a; el = (el[0] + (wp[0] - el[0]) * .4, el[1] + (wp[1] - el[1]) * .4); A_, B_ = tube([el, wp], [19, 15]); a.fill(spline(A_ + B_[::-1] + [A_[0]]), s.pal['skin']); a.ink(A_, .85, taper=10); a.ink(B_, .85, taper=10)
+    def arm(s, sh, wr, bend, w, hand):
+        if hand != 'grip': return A.arm(s, sh, wr, bend, w, hand)
+        el, wr = ik(sh, wr, *s.ARM, bend); s.forearm(el, wr); A.arm(s, sh, wr, bend, w, None)

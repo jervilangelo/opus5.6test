@@ -3,7 +3,7 @@ Two rigs, three-quarter (q: acting, dialogue) and side (s: walking, running), ea
 import json, re, pathlib
 from christian import *
 ROOT = pathlib.Path(__file__).resolve().parents[2] / 'assets/characters/christian/approved/rig'
-REST = dict(q=dict(lean=8, N=(-40, -62, 1), F=(92, -62, 1), feet=(-38, 52), hx=38, tilt=2, hd=(0, 3)), s=dict(lean=12, N=(28, -58, 1), F=(52, -60, 1), feet=(-22, 26), hx=14, tilt=-3, hd=(0, 0)))
+REST = dict(q=dict(lean=8, N=(-40, -62, 1), F=(84, -41, 1), feet=(-38, 52), hx=38, tilt=2, hd=(0, 3)), s=dict(lean=12, N=(28, -58, 1), F=(52, -60, 1), feet=(-22, 26), hx=14, tilt=-3, hd=(0, 0)))
 THIGH, SHIN = 130, 128
 ang = lambda a, b: math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])); norm = lambda d: (d + 180) % 360 - 180
 
@@ -46,8 +46,8 @@ def build(v, boil):
     rigid('burden', 'load', cap(lambda: F.burden(v), 3))
     def arm_parts(w, sfx='', **k):
         sh, el, wp = arm[w]; mid = (el[0] + (wp[0] - el[0]) * .62, el[1] + (wp[1] - el[1]) * .62)
-        switch('hand' + w + sfx, 'hand' + w, {h: cap(lambda: F.hand(wp, el, h, w), 5) for h in HANDS}, 'rest', **k)
-        rigid('wrist' + w + sfx, 'arm%s2' % w, cap(lambda: F.a.limb([(el[0] + (wp[0] - el[0]) * .34, el[1] + (wp[1] - el[1]) * .34), wp], [20, 17], F.pal['skin'], cuff=False, w=.85), 6), **k)
+        switch('hand' + w + sfx, 'hand' + w, {**{h: cap(lambda: F.hand(wp, el, h, w), 5) for h in HANDS}, 'grip': ''}, 'rest', **k)
+        switch('wrist' + w + sfx, 'arm%s2' % w, {'grip': cap(lambda: F.forearm(el, wp), 6), 'free': cap(lambda: F.a.limb([(el[0] + (wp[0] - el[0]) * .34, el[1] + (wp[1] - el[1]) * .34), wp], [20, 17], F.pal['skin'], cuff=False, w=.85), 6)}, 'free', **k)
         skins('sleeve' + w + sfx, ['arm%s1' % w, 'arm%s2' % w], cap(lambda: F.a.limb([sh, el, mid], [27, 34, 34], F.pal['tunic'], wavy=5), 7), **k)
     def leg_parts(w):
         h, kn, an = leg[w]; fx, fy = an[0], an[1] + 34; P = F.pal
@@ -55,11 +55,14 @@ def build(v, boil):
             a = F.a; ft = [(fx - 24, fy - 30), (fx - 34, fy - 10), (fx - 28, fy), (fx + 10, fy + 1), (fx + 54, fy), (fx + 72, fy - 10), (fx + 56, fy - 26), (fx + 22, fy - 36)]
             a.shape(ft, P['shoe'], ink=.9); a.ink([(x, y + 4) for x, y in ft[1:6]], 1.7); a.ink([(fx - 24, fy - 24), (fx + 24, fy - 20), (fx + 24, fy - 2)], .7)
         rigid('shoe' + w, 'foot' + w, cap(shoe, 8)); skins('trouser' + w, ['leg%s1' % w, 'leg%s2' % w], cap(lambda: F.a.limb([h, kn, (an[0], an[1] + 6)], [48, 42, 36], P['trousers'], wavy=5), 9))
-    arm_parts('F'); leg_parts('F'); leg_parts('N')
+    # clasping the book folds the far elbow the other way: a drawn arm takes over there, so its outline stays whole
+    C = F.BOOKS['threeq' if v == 'q' else 'side']
+    switch('farArm', 'spine', dict(bend='', held=cap(lambda: F.arm(arm['F'][0], T(F.wrist_at(C, 'far', R['lean'])), -1, 'F', 'grip'), 7)), 'bend')
+    arm_parts('F', visibleWhen={'part': 'farArm', 'variant': 'bend'}); leg_parts('F'); leg_parts('N')
     rigid('neck', 'spine', cap(lambda: F.neck(v), 10)); rigid('torso', 'spine', cap(lambda: F.torso(v), 11)); rigid('ropes', 'spine', cap(lambda: F.clipped(v), 12))
-    C, O = ('closed', 74, -102, 6), ('open', 116, -108, 2)
-    if v == 's': C, O = ('closed', 128, -104, 4), ('open', 142, -112, -2)
-    switch('book', 'bookb', dict(none='', closed=cap(lambda: F.book(*C), 13), open=cap(lambda: F.book(*O), 13)), 'none')
+    C, O = (F.BOOKS['threeq'], F.BOOKS['read']) if v == 'q' else (F.BOOKS['side'], ('open', 142, -100, 0)); W = lambda k: F.wrist_at(O if k[:4] == 'open' else C, k, R['lean'])
+    def tucked(): A.book(F, 'closed', *((-46, -112, -10) if v == 'q' else (4, -108, -6))); F.clipped(v)      # rope passes over the book and holds it
+    switch('book', 'bookb', dict(none='', **{k: cap(lambda: F.book('closed:' + k, *C[1:]), 13) for k in ('near', 'both', 'far')}, tucked=cap(tucked, 13), open=cap(lambda: F.book(*O), 13)), 'tucked')
     # the shoulder rope drawn taut into the far fist (side view), as in the approved walking pose
     e2, w2 = ik(arm['F'][0], T((82, -228)), *F.ARM, -1); u = math.radians(ang(e2, w2)); h2 = (w2[0] + 24 * math.cos(u), w2[1] + 24 * math.sin(u)); n0 = T((F.NECK[v][0] - 22, F.NECK[v][1] + 30))
     switch('haul', 'spine', dict(none='', on=cap(lambda: F.rope([n0, ((n0[0] + h2[0]) / 2 + 3, (n0[1] + h2[1]) / 2 - 3), h2], 7), 19)), 'none')
@@ -78,17 +81,19 @@ def build(v, boil):
         o = {}
         for w, t, h, wr in (('N', N, hN, wN), ('F', FF, hF, wF)):
             sh, el, wp = arm[w]; e2, w2 = ik(sh, T(t[:2]), *F.ARM, t[2]); a1 = norm(ang(sh, e2) - ang(sh, el)); a2 = norm(norm(ang(e2, w2) - ang(el, wp)) - a1)
-            o['bones.arm%s1.rotation' % w] = round(a1, 1); o['bones.arm%s2.rotation' % w] = round(a2, 1); o['parts.hand%s.variant' % w] = h
+            o['bones.arm%s1.rotation' % w] = round(a1, 1); o['bones.arm%s2.rotation' % w] = round(a2, 1); o['parts.hand%s.variant' % w] = h; o['parts.wrist%s.variant' % w] = 'grip' if h == 'grip' else 'free'
             if wr: o['bones.hand%s.rotation' % w] = wr
-        o.update({'parts.handN-over.variant': hN, 'parts.book.variant': book, 'parts.layer.variant': 'over' if over else 'under', 'parts.topF.variant': top}); return o
+        o.update({'parts.handN-over.variant': hN, 'parts.wristN-over.variant': 'grip' if hN == 'grip' else 'free', 'parts.book.variant': book, 'parts.layer.variant': 'over' if over else 'under', 'parts.topF.variant': top, 'parts.farArm.variant': 'held' if book in ('both', 'far') else 'bend'}); return o
     q = v == 'q'; haul = lambda o: {**o, 'parts.haul.variant': 'on'}
-    ARMS = dict(rest={}, hold=pose((34, -86, 1), (118, -82, 1), 'hold', 'hold', 'closed') if q else pose((92, -84, 1), (112, -84, 1), 'hold', 'hold', 'closed'),
-        read=pose((66, -72, 1), (168, -84, 1), 'hold', 'hold', 'open') if q else pose((96, -84, 1), (176, -90, 1), 'hold', 'hold', 'open'),
-        strap=pose((46, -196, 1), (118, -82, 1), 'fist', 'hold', 'closed') if q else haul(pose((92, -84, 1), (82, -228, -1), 'hold', 'fist', 'closed', top='fist')),
-        pray=pose((74, -170, 1), (98, -172, 1), 'flat', 'flat', top='flat', over=True, wN=-52, wF=-52) if q else pose((84, -172, 1), (94, -174, 1), 'flat', 'flat', top='flat', over=True, wN=-50, wF=-50),
-        weep=pose((58, -322, 1), (112, -300, 1), 'flat', 'flat', over=True, top='flat') if q else pose((92, -318, 1), (112, -306, 1), 'flat', 'flat', over=True),
-        ears=pose((-72, -366, -1), (118, -330, 1), 'hold', 'hold', over=True) if q else pose((-30, -366, -1), (58, -336, 1), 'hold', 'hold', over=True),
-        plead=pose((96, -150, 1), (200, -186, 1), 'open', 'open', over=True, wN=-14, wF=-10), point=pose((34, -86, 1), (252, -262, 1), 'hold', 'point', 'closed') if q else pose((92, -84, 1), (212, -262, 1), 'hold', 'point', 'closed'))
+    N1, F1 = W('near') + (1,), W('far') + (-1,)
+    # He never puts the book away: it is in his hands, or tucked under the shoulder rope when he needs both.
+    ARMS = dict(rest=pose(R['N'], R['F'], book='tucked'), read=pose(W('openN') + (1,), W('openF') + (1,), 'grip', 'grip', 'open'),
+        hold=pose(N1, F1, 'grip', 'grip', 'both') if q else pose(N1, (46, -96, 1), 'grip', 'grip', 'near'),
+        strap=pose((46, -196, 1), F1, 'fist', 'grip', 'far') if q else haul(pose(N1, (82, -228, -1), 'grip', 'fist', 'near', top='fist')),
+        pray=pose((74, -170, 1), (98, -172, 1), 'flat', 'flat', 'tucked', top='flat', over=True, wN=-52, wF=-52) if q else pose((84, -172, 1), (94, -174, 1), 'flat', 'flat', 'tucked', top='flat', over=True, wN=-50, wF=-50),
+        weep=pose((58, -322, 1), F1, 'flat', 'grip', 'far', over=True) if q else pose((92, -318, 1), (112, -306, 1), 'flat', 'flat', 'tucked', over=True),
+        ears=pose((-72, -366, -1), (118, -330, 1), 'hold', 'hold', 'tucked', over=True) if q else pose((-30, -366, -1), (58, -336, 1), 'hold', 'hold', 'tucked', over=True),
+        plead=pose(N1, (206, -196, 1), 'grip', 'open', 'near', wF=-12), point=pose(N1, (252, -262, 1) if q else (212, -262, 1), 'grip', 'point', 'near'))
     EM = {k: {'parts.eyes.variant': e, 'parts.brows.variant': b, 'parts.mouth.variant': m, 'parts.tears.variant': str(t), 'bones.head.rotation': tl - (1 if k != 'read' else 0), **({'bones.head.y': 6} if k in ('read', 'pray', 'weep') else {})} for k, (e, b, m, t, tl) in EXPR.items()}
     kneel = {'bones.hips.y': 122, 'bones.footN.rotation': 158, 'bones.footF.rotation': 158, 'bones.spine.rotation': 5}
     for w, kx in (('N', -8), ('F', 26)): kneel['ik.leg%s.x' % w] = round(kx - 118 - leg[w][2][0], 1); kneel['ik.leg%s.y' % w] = 6
