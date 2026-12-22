@@ -15,6 +15,10 @@ In `standing`, `book` and `arm-far` come after `ropes` instead.
 |---|---|---|---|---|---|---|---|---|---|
 | `#C68F60` | `#2B2521` | `#ECDCB6` | `#94765A` | `#B3A180` | `#C9B48A` | `#80543A` | `#F8EFD8` | `#D6BF8D` | `#86674D` |
 
-These are design layers, **not a finished rig**: each arm and leg is one piece, and there is no back view or mouth set yet.
+## Model sheets and rig (Gate 2, awaiting the user's review)
 
-Regenerate: `bash scripts/character/build.sh`, then `node scripts/character/export_approved.mjs a`.
+- `model-sheets/`: turnaround, expressions, mouth shapes and hands, key poses.
+- `rig/`: animeStudio characters, three-quarter and side view, each traced three times. `christian-movement-test.mp4` shows them moving.
+- How they work: `docs/PHASE_02_MODEL_AND_RIG.md`.
+
+Regenerate the design files: `bash scripts/character/build.sh`, then `node scripts/character/export_approved.mjs a`.
